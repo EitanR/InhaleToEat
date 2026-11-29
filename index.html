@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   InhaleToEat - Afrezza Dosing Tool
-  Version: 2.0.1 (Nov 2026)
+  Version: 2.0.2 (Nov 2026)
   Author: Eitan Rosa
  
   Licensed under Polyform Noncommercial 1.0.0
@@ -27,10 +27,16 @@
   
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <!-- charset (above) must sit in the first 1024 bytes of the file, or a
+         browser opening it without a server header (e.g. file:// from
+         Dropbox) may guess the encoding and garble emoji and dashes. -->
+
+    <title>InhaleToEat</title>
     <script>
 window.APP_META = {
   name: "InhaleToEat",
-  version: "2.0.1",
+  version: "2.0.2",
   build: "2026-11-29"
 };
 </script>
@@ -78,8 +84,10 @@ if ('serviceWorker' in navigator) {
 </script>
 
  
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- viewport-fit=cover makes iOS report real safe-area insets, so the
+         top bar clears the notch/status bar and the tab bar clears the home
+         indicator in the installed app. No effect on Android. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
     <!-- PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -682,12 +690,13 @@ input[type=number] {
    Presentation only. Old component classes above (.slider, .cart-row, .modal,
    .tut-section, .detail-*) are still used; the page shell below replaces the
    old single scrolling .container. */
-:root { --tab-h: calc(62px + env(safe-area-inset-bottom, 0px)); --pin-h: 0px; }
+:root { --tab-h: calc(62px + env(safe-area-inset-bottom, 0px)); --pin-h: 0px; --ib-h: 0px; }
 html, body { height: 100%; }
 body { padding: 0; overflow: hidden; }
 #app { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 560px; margin: 0 auto; }
 .view { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden;
-        -webkit-overflow-scrolling: touch; padding: 12px 14px calc(var(--tab-h) + var(--pin-h) + 18px); }
+        -webkit-overflow-scrolling: touch; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(var(--tab-h) + var(--pin-h) + 18px); }
+.modal { padding-top: max(20px, env(safe-area-inset-top, 0px)); }
 .view[hidden] { display: none; }
 #app .mode-btn { width: auto; max-width: none; }  /* undo the old iOS-only full-width rule inside the new layout */
 #app h2.vh { font-size: 1.4rem; margin: 6px 2px 10px; }
@@ -782,7 +791,7 @@ body { padding: 0; overflow: hidden; }
 #saveMealBtn { width: 100%; min-height: 50px; margin: 0; font-size: 1.1rem; font-weight: 700; background: var(--ink); color: var(--on-now);
        border: 0; border-radius: 12px; cursor: pointer; }
 #saveMealBtn:active { transform: scale(0.99); }
-#savedToast { position: fixed; left: 14px; right: 14px; bottom: calc(var(--tab-h) + var(--pin-h) + 8px); max-width: 532px; margin: 0 auto; z-index: 60;
+#savedToast { position: fixed; left: 14px; right: 14px; bottom: calc(var(--tab-h) + var(--pin-h) + var(--ib-h) + 8px); max-width: 532px; margin: 0 auto; z-index: 60;
        background: var(--ink); color: var(--on-now); border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center;
        justify-content: space-between; gap: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 #savedToast[hidden] { display: none; }
@@ -830,11 +839,38 @@ body { padding: 0; overflow: hidden; }
 #view-help .tutorial-text { font-size: 1rem; }
 #view-help .kofi { margin: 24px auto 10px; }
 #view-log #mealLogList { margin-top: 8px; }
-.install-banner { top: 10px; bottom: auto; }
+/* Install banner: bottom, above the pinned result and tab bar, so it can never
+   cover the profile chip or the gear. z-index sits above content (pin 50) but
+   below the save toasts (60), the tab bar (70) and the modals (100). */
+.install-banner { top: auto; bottom: calc(var(--tab-h) + var(--pin-h) + 8px); z-index: 55;
+                  max-width: calc(100% - 28px); box-sizing: border-box; padding: 6px 6px 6px 14px; }
+.install-banner.show { display: flex; align-items: center; gap: 8px; }
+.install-banner button { min-height: 44px; white-space: nowrap; }
+.install-banner .ib-close { min-width: 44px; padding: 0; font-size: 1.2em; }
+
+/* Confirmed settings (ACR, protein factor): a change in the box is a draft
+   until the "Use …" button is tapped. Doses use the saved value meanwhile. */
+.confirm-row { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.confirm-row[hidden] { display: none; }
+.confirm-use { flex: 1 1 200px; min-height: 48px; font-size: 1.05rem; font-weight: 700; border: 0; border-radius: 12px;
+               background: var(--ink); color: var(--on-now); cursor: pointer; }
+.confirm-use:active { transform: scale(0.99); }
+.confirm-row .text-btn { flex: 0 0 auto; min-height: 48px; }
+.confirm-row .hint { flex-basis: 100%; margin: 0; }
+.set-msg { flex-basis: 100%; margin: 0 0 6px; color: var(--muted); font-size: 0.9rem; }
+.set-msg:empty { display: none; }
+.set-msg.bad { color: var(--warn); font-weight: 600; }
+
+/* Short status notices (e.g. "ACR change not saved") above the tab bar */
+#noticeToast { position: fixed; left: 14px; right: 14px; bottom: calc(var(--tab-h) + var(--pin-h) + var(--ib-h) + 8px); max-width: 532px; margin: 0 auto;
+       z-index: 61; background: var(--ink); color: var(--on-now); border-radius: 12px; padding: 12px 14px; font-size: 0.95rem;
+       box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#noticeToast[hidden] { display: none; }
+#saveMealBtn[disabled] { opacity: 0.7; cursor: default; }
 
 @media print {
   html, body { height: auto; overflow: visible; }
-  #app, #pin, #tabbar, #savedToast, .modal, .install-banner { display: none !important; }
+  #app, #pin, #tabbar, #savedToast, #noticeToast, .modal, .install-banner { display: none !important; }
 }
 	</style>
 </head>
@@ -960,13 +996,14 @@ body { padding: 0; overflow: hidden; }
                         <strong>Step 2: Tune Protein Factor with zero-carb meals</strong><br>
                         • Choose a high-protein, zero-carb meal you already eat, starting with a smaller portion (vary the fat/speed sliders).<br>
                         • Use the app for dose & split. Monitor 4–5 hours.<br>
-                        • Late high → increase PGF (0.65–0.75 typical for low-carb).<br>
+                        • Late high → increase PGF (0.60–0.80 typical for low-carb).<br>
                         • Low → decrease PGF.<br><br>
 
                         <strong>Pro tips</strong><br>
                         • <strong>Start conservative:</strong> a higher ACR means smaller doses, so begin there if you are new to Afrezza, still in honeymoon, or insulin-naïve, then adjust with experience.<br>
                         • Log 5–10 meals before finalizing numbers.<br>
                         • Tweak ACR by 5, PGF by 0.05.<br>
+                        • A new ACR or Protein Factor only takes effect when you tap the <strong>Use …</strong> button that appears under it in ⚙ Settings. Until then, doses keep using the saved value, and leaving Settings without tapping it keeps the old value.<br>
                         • Ratios can vary by time of day, activity, or illness — trust what keeps you in range.<br><br>
 
                         <strong>How ACR and basal move together</strong><br>
@@ -1086,13 +1123,29 @@ body { padding: 0; overflow: hidden; }
 
     <div class="grp">
       <h3>Dosing</h3>
-      <div class="fr"><span class="nm">Afrezza Carb Ratio <span class="tooltip" data-tip="Grams carbs per 4u (30–45 typical)">ℹ️</span></span>
-        <input type="number" step="1" id="acr" value="35" inputmode="numeric"></div>
+      <!-- ACR and protein factor are confirmed settings: the visible control is
+           a draft; the hidden input is the saved value that calc() reads. -->
+      <div class="fr"><span class="nm">Afrezza Carb Ratio <span class="tooltip" data-tip="Grams of carbs per 4u — varies by person">ℹ️</span></span>
+        <input type="number" step="1" min="1" max="500" id="acrDraft" inputmode="decimal" aria-label="Afrezza Carb Ratio" aria-describedby="acrMsg">
+        <input type="hidden" id="acr" value="35">
+        <div class="confirm-row" id="acrConfirm" hidden>
+          <button type="button" class="confirm-use" id="acrUse"></button>
+          <button type="button" class="text-btn" id="acrCancel">Cancel</button>
+          <p class="hint" id="acrNote"></p>
+        </div>
+        <p class="set-msg" id="acrMsg" role="status"></p></div>
       <div class="fr"><span class="nm">How to find your numbers</span><button class="text-btn" id="open-tutorial">Open guide</button></div>
       <div class="fr" style="display:block;padding-top:8px;">
-        <div class="pfline"><span class="nm" style="flex:1;">Protein → Glucose Factor <span class="tooltip" data-tip="0.60 default. Low-carb often 0.6–0.8">ℹ️</span></span>
-          <div class="slider-value" id="pfVal">0.60</div></div>
-        <input type="range" min="0" max="100" step="5" value="60" class="slider" id="proteinFactor" aria-label="Protein glucose factor">
+        <div class="pfline"><span class="nm" style="flex:1;">Protein → Glucose Factor <span class="tooltip" data-tip="0.60 default. Low-carb often 0.60–0.80">ℹ️</span></span>
+          <div class="slider-value" id="pfShow">0.60</div><span id="pfVal" hidden></span></div>
+        <input type="range" min="0" max="100" step="5" value="60" class="slider" id="pfDraft" aria-label="Protein glucose factor" aria-describedby="pfMsg">
+        <input type="hidden" id="proteinFactor" value="60">
+        <div class="confirm-row" id="pfConfirm" hidden>
+          <button type="button" class="confirm-use" id="pfUse"></button>
+          <button type="button" class="text-btn" id="pfCancel">Cancel</button>
+          <p class="hint" id="pfNote"></p>
+        </div>
+        <p class="set-msg" id="pfMsg" role="status"></p>
       </div>
     </div>
 
@@ -1141,6 +1194,7 @@ body { padding: 0; overflow: hidden; }
 
   <!-- ============ PINNED RESULT (Dose screen only) ============ -->
   <div id="pin" role="region" aria-label="Dose result">
+    <div id="acrFlag" class="bg-flag">⚠ ACR not set — the doses below use 35. Tap ⚙ to set your ACR.</div>
     <div id="bgFlag" class="bg-flag">🚩 Check your BG/trend before dosing — pay extra attention here.</div>
     <div id="result"><span id="resultText"></span><div class="cart-row" id="resultCarts"></div></div>
     <div id="delayed"><span id="delayedText"></span><div class="cart-row" id="delayedCarts"></div></div>
@@ -1151,6 +1205,7 @@ body { padding: 0; overflow: hidden; }
   </div>
 
   <div id="savedToast" role="status" hidden><span>Meal saved.</span><button id="toastLogBtn" type="button">Set outcome now ▸</button></div>
+  <div id="noticeToast" role="status" hidden></div>
 
   <nav id="tabbar" aria-label="Main">
     <button data-tab="dose" class="on" aria-current="page"><span class="ic">💉</span>Dose</button>
@@ -1201,7 +1256,7 @@ body { padding: 0; overflow: hidden; }
 			<span class="close" id="close-profile-modal">×</span>
 			<h2>Manage profiles</h2>
 			<p style="color:var(--muted);margin-bottom:10px;">
-      Each profile keeps its own ACR, protein factor, portion presets, unit, and digestion mode. Up to 6 profiles per device.
+      Each profile keeps its own ACR, protein factor, digestion mode, basal, target range, unit, portion presets and saved meals. Up to 6 profiles per device.
 			</p>
 			<div id="profileList"></div>
 			<div class="row" style="margin-top:20px;">
@@ -1317,12 +1372,21 @@ function updateActiveProfile(patch) {
 }
 
 // --- 2. THE PERSISTENCE ENGINE (loads the active profile's settings) ---
+let settingsLoadedOnce = false;
 function loadSavedSettings() {
     const { id, profiles } = getActiveProfile();
     const p = profiles[id];
 
+    // An unconfirmed ACR/PF draft belongs to the profile it was typed for;
+    // switching profiles throws it away (and says so).
+    // (Skipped on the very first load, when the boxes haven't been filled yet.)
+    const lostDrafts = settingsLoadedOnce ? pendingDraftSummary() : '';
+    settingsLoadedOnce = true;
+
     document.getElementById('acr').value = p.acr;
     document.getElementById('proteinFactor').value = p.pf;
+    syncConfirmedSettings();
+    if (lostDrafts) showNotice(lostDrafts);
     document.getElementById('basalDose').value = p.basalDose || '';
     document.getElementById('basalType').value = BASAL_TYPE_LABELS[p.basalType] ? p.basalType : '';
     document.getElementById('targetLow').value = p.targetLow || '';
@@ -1375,6 +1439,164 @@ const inputs = {
     currentBG: document.getElementById('currentBG'),
     bgFlag: document.getElementById('bgFlag')
 };
+
+// --- 2b. CONFIRMED SETTINGS (ACR, protein factor) ---
+// The visible Settings control is a draft. Typing or dragging never touches
+// the saved value, the dose on screen, or a saved meal: calc() and saveMeal()
+// read the hidden committed inputs (#acr, #proteinFactor), which change only
+// when the person taps "Use … (was …)". Leaving Settings or switching profile
+// with a draft pending throws the draft away and says so. calc() is untouched.
+const ACR_MIN = 1, ACR_MAX = 500;   // same range import accepts
+
+function normAcr(raw) {
+    const s = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (s === '') return null;
+    const n = Number(s);
+    return (Number.isFinite(n) && n >= ACR_MIN && n <= ACR_MAX) ? String(n) : null;
+}
+function normPf(raw) {
+    const n = Number(raw);
+    return (Number.isFinite(n) && n >= 0 && n <= 100) ? String(n) : null;
+}
+const fmtPfValue = v => (Number(v) / 100).toFixed(2);
+
+const CONFIRMED = [
+    {
+        key: 'acr', label: 'ACR',
+        draft: document.getElementById('acrDraft'),
+        committed: document.getElementById('acr'),
+        row: document.getElementById('acrConfirm'),
+        use: document.getElementById('acrUse'),
+        cancel: document.getElementById('acrCancel'),
+        note: document.getElementById('acrNote'),
+        msg: document.getElementById('acrMsg'),
+        norm: normAcr,
+        show: v => v,
+        invalidText: `Enter a number from ${ACR_MIN} to ${ACR_MAX}.`,
+        unsetText: 'ACR not set — enter your ACR. Until then doses use 35.'
+    },
+    {
+        key: 'pf', label: 'protein factor',
+        draft: document.getElementById('pfDraft'),
+        committed: document.getElementById('proteinFactor'),
+        row: document.getElementById('pfConfirm'),
+        use: document.getElementById('pfUse'),
+        cancel: document.getElementById('pfCancel'),
+        note: document.getElementById('pfNote'),
+        msg: document.getElementById('pfMsg'),
+        display: document.getElementById('pfShow'),
+        norm: normPf,
+        show: fmtPfValue,
+        invalidText: '',
+        unsetText: ''
+    }
+];
+
+function confirmedState(s) {
+    const saved = s.norm(s.committed.value);
+    const draftTrim = String(s.draft.value).trim();
+    const draft = s.norm(draftTrim);
+    // Empty box: pending only if there is a saved value it differs from.
+    // Anything typed: pending if invalid or different from the saved value.
+    const pending = draftTrim === '' ? saved !== null : (draft === null || draft !== saved);
+    return { saved, draft, pending };
+}
+
+function renderConfirmed(s) {
+    const { saved, draft, pending } = confirmedState(s);
+    const savedTxt = saved === null ? 'not set' : s.show(saved);
+    if (s.display) s.display.textContent = s.show(draft !== null ? draft : (saved !== null ? saved : s.draft.value));
+    s.msg.classList.remove('bad');
+    if (pending && draft !== null) {
+        s.use.textContent = `Use ${s.label} ${s.show(draft)} (was ${savedTxt})`;
+        s.note.textContent = saved === null
+            ? 'Doses use 35 until you confirm.'
+            : `Doses still use ${savedTxt} until you confirm.`;
+        s.row.hidden = false;
+        s.msg.textContent = '';
+    } else {
+        s.row.hidden = true;
+        if (pending) {            // typed something that isn't a valid value
+            s.msg.textContent = s.invalidText + (saved !== null ? ` Doses still use ${savedTxt}.` : '');
+            s.msg.classList.add('bad');
+        } else if (saved === null && s.unsetText) {
+            s.msg.textContent = s.unsetText;
+            s.msg.classList.add('bad');
+        } else if (!s.msg.dataset.ok) {
+            s.msg.textContent = '';
+        }
+    }
+}
+
+// Put every draft back to its saved value (used on load and profile switch).
+function syncConfirmedSettings() {
+    CONFIRMED.forEach(s => {
+        s.draft.value = s.committed.value;
+        s.msg.textContent = '';
+        delete s.msg.dataset.ok;
+        renderConfirmed(s);
+    });
+    updateAcrFlag();
+}
+
+// '' when nothing is pending, otherwise the notice text for throwing drafts away.
+function pendingDraftSummary() {
+    const lost = CONFIRMED.filter(s => confirmedState(s).pending);
+    if (!lost.length) return '';
+    const parts = lost.map(s => {
+        const saved = s.norm(s.committed.value);
+        return `${s.label} ${saved === null ? 'not set' : s.show(saved)}`;
+    });
+    const what = lost.map(s => s.label).join(' and ');
+    return `${what.charAt(0).toUpperCase() + what.slice(1)} ${lost.length > 1 ? 'changes' : 'change'} not saved — still ${parts.join(', ')}.`;
+}
+
+function discardDrafts() {
+    const text = pendingDraftSummary();
+    if (!text) return;
+    syncConfirmedSettings();
+    showNotice(text);
+}
+
+function updateAcrFlag() {
+    const f = document.getElementById('acrFlag');
+    if (f) f.style.display = normAcr(document.getElementById('acr').value) === null ? 'block' : 'none';
+}
+
+let noticeTimer = null;
+function showNotice(text) {
+    const t = document.getElementById('noticeToast');
+    if (!t) return;
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { t.hidden = true; }, 5000);
+}
+
+CONFIRMED.forEach(s => {
+    s.draft.addEventListener('input', () => {
+        delete s.msg.dataset.ok;
+        renderConfirmed(s);
+    });
+    s.use.addEventListener('click', () => {
+        const v = s.norm(s.draft.value);
+        if (v === null) { renderConfirmed(s); return; }
+        s.committed.value = v;
+        s.draft.value = v;
+        updateActiveProfile({ [s.key]: v });
+        s.msg.textContent = `✓ ${s.label.charAt(0).toUpperCase() + s.label.slice(1)} now ${s.show(v)}.`;
+        s.msg.dataset.ok = '1';
+        renderConfirmed(s);
+        updateAcrFlag();
+        calc();
+    });
+    s.cancel.addEventListener('click', () => {
+        s.draft.value = s.committed.value;
+        delete s.msg.dataset.ok;
+        s.msg.textContent = '';
+        renderConfirmed(s);
+    });
+});
 
 // --- 3. MODAL & PRESET LOGIC ---
 const presetModal = document.getElementById('preset-modal');
@@ -1557,7 +1779,15 @@ function updateSafetyFlag() {
 // log with numbers nobody actually dosed. Plain FIFO at MEAL_LOG_CAP:
 // oldest entry is dropped on overflow regardless of whether it was
 // ever tagged with an outcome.
+// A second tap within SAVE_LOCK_MS of a save is ignored (the button is
+// disabled and reads "✅ Saved"), so a double tap can't log the meal twice
+// or leave the label stuck on "✅ Saved".
+const SAVE_LOCK_MS = 2000;
+const SAVE_LABEL = '💾 Save this meal';
+
 function saveMeal() {
+    const btn = document.getElementById('saveMealBtn');
+    if (btn.disabled) return;
     const { id, profiles } = getActiveProfile();
     const p = profiles[id];
     if (!p.mealLog) p.mealLog = [];
@@ -1590,10 +1820,9 @@ function saveMeal() {
     }
     saveProfiles(profiles);
 
-    const btn = document.getElementById('saveMealBtn');
-    const original = btn.textContent;
+    btn.disabled = true;
     btn.textContent = '✅ Saved';
-    setTimeout(() => { btn.textContent = original; }, 1200);
+    setTimeout(() => { btn.textContent = SAVE_LABEL; btn.disabled = false; }, SAVE_LOCK_MS);
 }
 
 // Shared display helpers for saved meals (modal, report, and copy summary).
@@ -1601,6 +1830,13 @@ function saveMeal() {
 // profile was in oz at save time (previously the grams value was printed
 // with an "oz" label, which overstated oz portions by ~28x).
 const DIGESTION_LABELS = { slower: 'Slower', average: 'Average', fast: 'Faster' };
+
+// PF is stored as a whole number (60) but shown everywhere else as a factor
+// (0.60), so the report and the copied summary use the same 0.60 form.
+function formatPfUsed(v) {
+    const n = (v === undefined || v === null || v === '') ? NaN : Number(v);
+    return Number.isFinite(n) ? (n / 100).toFixed(2) : '—';
+}
 
 function formatProteinSource(entry) {
     if (entry.unit === 'oz') {
@@ -1857,7 +2093,7 @@ function renderMealLog() {
 
 // Same inline confirm-step pattern as profile deletion: a duplicate or
 // accidental entry (e.g. a meal logged twice by mistake) shouldn't have
-// to wait 15 saves to age out of the FIFO log.
+// to wait 120 saves to age out of the FIFO log.
 function confirmDeleteMeal(entry, row, profileId) {
     row.innerHTML = '';
     row.style.flexDirection = 'row';
@@ -1966,7 +2202,7 @@ function generateReport() {
             <td>${formatProteinSource(entry)}</td>
             <td>${entry.pizzaMode ? '🍕 Yes' : 'No'}</td>
             <td>${entry.acrUsed}</td>
-            <td>${entry.pfUsed}%</td>
+            <td>${formatPfUsed(entry.pfUsed)}</td>
             <td>${basalStr}</td>
             <td>${resistanceStr}</td>
             <td>${bgCell}</td>
@@ -2029,7 +2265,7 @@ function buildSummaryText() {
     const headerBits = [`Digestion: ${DIGESTION_LABELS[currentDigestion]}`];
     if (BASAL_TYPE_LABELS[profile.basalType]) headerBits.push(`Basal: ${BASAL_TYPE_LABELS[profile.basalType]}`);
     if (sameAcr) headerBits.push(`ACR ${recent[0].acrUsed}`);
-    if (samePf) headerBits.push(`PF ${recent[0].pfUsed}%`);
+    if (samePf) headerBits.push(`PF ${formatPfUsed(recent[0].pfUsed)}`);
     if (profile.targetLow || profile.targetHigh) {
         headerBits.push(`Target ${profile.targetLow || '?'}–${profile.targetHigh || '?'}`);
     }
@@ -2057,7 +2293,7 @@ function buildSummaryText() {
         }
         const perMeal = [];
         if (!sameAcr) perMeal.push(`ACR ${e.acrUsed}`);
-        if (!samePf) perMeal.push(`PF ${e.pfUsed}%`);
+        if (!samePf) perMeal.push(`PF ${formatPfUsed(e.pfUsed)}`);
         if (perMeal.length) parts.push(perMeal.join(', '));
         const adj = parseInt(e.resistanceUsed || 0);
         if (adj !== 0) parts.push(`Adj ${adj > 0 ? '+' : ''}${adj}%`);
@@ -2903,10 +3139,10 @@ function updateTargetWarning() {
 }
 
 // --- 7. STARTUP SEQUENCE ---
-[inputs.acr, inputs.carbs, inputs.proteinFactor, inputs.proteinSpeed, inputs.fatLoad, inputs.sensitivityAdjust].forEach(el => {
+// ACR and protein factor are no longer in this list: they are confirmed
+// settings (section 2b) and are saved + recalculated only on "Use …".
+[inputs.carbs, inputs.proteinSpeed, inputs.fatLoad, inputs.sensitivityAdjust].forEach(el => {
     el.addEventListener('input', () => {
-        if(el.id === 'acr') updateActiveProfile({ acr: el.value });
-        if(el.id === 'proteinFactor') updateActiveProfile({ pf: el.value });
         calc();
     });
 });
@@ -2941,6 +3177,8 @@ const VIEW_NAMES = ['dose', 'log', 'help', 'settings'];
 let currentView = 'dose';
 
 function applyView(name) {
+    // Leaving Settings with an unconfirmed ACR/PF change throws it away (and says so).
+    if (currentView === 'settings' && name !== 'settings') discardDrafts();
     VIEW_NAMES.forEach(v => { document.getElementById('view-' + v).hidden = (v !== name); });
     const tabFor = (name === 'settings') ? 'dose' : name;   // Settings opens from the Dose screen
     document.querySelectorAll('#tabbar [data-tab]').forEach(t => {
@@ -2950,6 +3188,7 @@ function applyView(name) {
     });
     document.getElementById('pin').hidden = (name !== 'dose');
     if (name !== 'dose') document.getElementById('savedToast').hidden = true;
+    if (name === 'settings') document.getElementById('noticeToast').hidden = true;
     currentView = name;
     if (name === 'log') { openDetailsTs = null; renderMealLog(); }
     if (name === 'settings') document.getElementById('settingsProfileName').textContent = getActiveProfile().profiles[getActiveProfile().id].name;
@@ -3064,31 +3303,62 @@ window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredPrompt = e;
   document.getElementById('install-banner')?.classList.add('show');
+  updateBannerSpace();
 });
 
 function installApp() {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  deferredPrompt.userChoice.finally(() => deferredPrompt = null);
+  deferredPrompt.userChoice.finally(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner')?.classList.remove('show');
+    updateBannerSpace();
+  });
 }
+
+function dismissInstallBanner(btn) {
+  btn.closest('.install-banner')?.classList.remove('show');
+  updateBannerSpace();
+}
+
+// While an install banner is showing, the save/notice toasts sit above it
+// instead of underneath it.
+function updateBannerSpace() {
+  const shown = [...document.querySelectorAll('.install-banner.show')];
+  const h = shown.length ? Math.max(...shown.map(b => b.offsetHeight)) + 8 : 0;
+  document.documentElement.style.setProperty('--ib-h', h + 'px');
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner')?.classList.remove('show');
+  updateBannerSpace();
+});
 
 // iOS detection
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches
   || window.navigator.standalone;
 
+// Waits for the page to finish parsing: this script runs before the banner
+// <div>s below exist, so the hint used to look them up too early and never showed.
 if (isIOS && !isStandalone) {
-  document.getElementById('ios-install')?.classList.add('show');
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('ios-install')?.classList.add('show');
+    updateBannerSpace();
+  });
 }
 </script>
 
 <!-- Install banners -->
-<div id="install-banner" class="install-banner">
+<!-- ✕ hides a banner until the app is next opened (not remembered). -->
+<div id="install-banner" class="install-banner" role="region" aria-label="Install the app">
   <button onclick="installApp()">Install InhaleToEat</button>
+  <button class="ib-close" type="button" aria-label="Dismiss install banner" onclick="dismissInstallBanner(this)">✕</button>
 </div>
 
-<div id="ios-install" class="install-banner">
-  Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>
+<div id="ios-install" class="install-banner" role="region" aria-label="Install the app">
+  <span>Tap <strong>Share</strong> → <strong>Add to Home Screen</strong></span>
+  <button class="ib-close" type="button" aria-label="Dismiss install hint" onclick="dismissInstallBanner(this)">✕</button>
 </div>
  
 <script>
