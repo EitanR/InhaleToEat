@@ -38,7 +38,7 @@ Real-world dining is inherently imprecise. InhaleToEat translates the qualitativ
 * **Fat Load (0 = Lean → 10 = Buttered):** Models how fat retards gastric emptying and delays overall nutrient absorption.
 * **Digestion Mode (Slower / Average / Faster):** A more static personal setting (for example, someone might move from Faster to Average when starting a GLP-1). It mainly changes **when** the follow-up dose is suggested. *Slower* is experimental and still being tuned from real-world data.
 * **Pizza Mode (Extended Digestion Split):** A dedicated toggle for complex, high-fat, high-carb meals. It splits carbs alongside protein and spreads follow-up doses across two staggered checkpoints (0.65× and 1.5× base delay) to match extended glycemic waves.
-* **Today's Adjustment (-40% to +60%):** A quick, single-slider dampener to handle temporary physiological shifts like illness, intense activity, or stress without altering core settings.
+* **Today's Adjustment (-40% to +60%):** A quick −/+ dampener to handle temporary physiological shifts like illness, intense activity, or stress without altering core settings.
 
 ---
 
@@ -66,6 +66,7 @@ Converts theoretical insulin doses into real-world, whole 4-unit Afrezza cartrid
 ## ✨ Features & Architecture
 
 * **Zero-Dependency & Offline-First:** Written in pure, modern HTML/CSS/JavaScript with zero external runtime dependencies. Works completely offline as an installed PWA.
+* **Confirmed Dosing Settings:** A new ACR or Protein Factor takes effect only after an explicit "Use … (was …)" tap in Settings. Half-typed or abandoned changes never reach a dose or a saved meal.
 * **Multi-Profile Isolation Engine:** Supports up to 6 distinct user profiles stored entirely in local device storage, making it easy to test different baselines or share a device.
 * **Proactive Service Worker (`sw.js`):** Byte-diff update checking, immediate controller acquisition (`skipWaiting`), periodic and foreground-triggered update checks, and a single automatic reload once a new version takes control — no manual cache clearing needed.
 * **Minimalist FIFO Meal Logging:** Keeps a lightweight log of up to 120 meals per profile (oldest drop off first) with post-meal outcome tags (`Low`, `On target`, `High`). Each entry remembers the settings used, including digestion mode — giving you the real outcome history to refine your own ACR and PGF over time. The app surfaces the data; the decision stays with you and your provider.
