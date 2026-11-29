@@ -16,6 +16,8 @@ Open that link in any browser — it works immediately, no install required. To 
 
 Installed or not, it works fully offline after the first load and updates itself automatically in the background.
 
+**Phone-first layout (v2.0.0):** three tabs at the bottom (**Dose**, **Log**, **Help**). The dose result stays pinned above the tabs while you adjust the meal, and rarely-changed settings (ACR, protein factor, digestion mode, basal, target range, units, food portions, profiles and backup) live behind the ⚙ gear on the Dose screen.
+
 ---
 
 ## 🎯 The Philosophy: Training, Not Tracking
@@ -70,11 +72,11 @@ Converts theoretical insulin doses into real-world, whole 4-unit Afrezza cartrid
 * **Optional Meal Details:** After tapping an outcome, an optional Details panel offers quick tags (dose differed, portion differed, follow-up skipped, follow-up late, activity, treated a low) and a short note (100 characters). Tag counts appear in the summary and report.
 * **Optional BG Check:** Enter your current glucose and trend (Rising / Flat / Falling) to get a visual warning flag and a reminder to check your CGM. The app only flags; it never calculates corrections or recommends doses.
 * **Basal Approach:** Record how you cover basal alongside Afrezza (Afrezza only, + pump, + long-acting, or + pump + long-acting). It is for your own and your provider's reference: it appears in reports and summaries and is never used in any calculation.
-* **Food Presets:** Quick-pick portion sizes (XS = no protein, plus customizable S / M / L), in grams or ounces.
+* **Protein Food Portions:** Quick-pick sizes (XS = no protein, plus customizable S / M / L), in grams or ounces. These are the weight of the *food* (an 11 oz steak is 11 oz), not grams of pure protein; the app works out the protein itself.
 * **Printable Meal Reports:** One-tap, print-formatted report of the log — compact, plain black-on-white table, ready to hand to (or save as a PDF for) a healthcare provider.
 * **Copy Last 10 Meals:** One tap copies a plain-text summary of recent meals, outcomes and tag counts, handy for pasting into a message to your care team.
 * **Profile Backup (Export / Import):** Export a profile to a file and import it on another device. Imports are validated field by field, and merging adds new meals without overwriting existing entries.
-* **Built-in Tutorial:** An in-app accordion explains ACR, digestion modes, Pizza Mode, cartridges, the meal log, the BG flag and backups.
+* **Built-in Help:** The Help tab explains ACR (and how it moves with basal), digestion modes, Pizza Mode, cartridges, the meal log, the BG flag and backups.
 
 ---
 
