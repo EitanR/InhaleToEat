@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   InhaleToEat - Afrezza Dosing Tool
-  Version: 1.12.1 (Nov 2026)
+  Version: 2.0.0 (Nov 2026)
   Author: Eitan Rosa
  
   Licensed under Polyform Noncommercial 1.0.0
@@ -30,8 +30,8 @@
     <script>
 window.APP_META = {
   name: "InhaleToEat",
-  version: "1.12.1",
-  build: "2026-11-22"
+  version: "2.0.0",
+  build: "2026-11-29"
 };
 </script>
  
@@ -676,202 +676,246 @@ input[type=number] {
 
 
 }
+
+}  /* closes the iOS @supports block above, which v1.x left open until end-of-sheet (behaviour unchanged) */
+/* ===================== v2.0.0 LAYOUT (tabs + pinned result) =====================
+   Presentation only. Old component classes above (.slider, .cart-row, .modal,
+   .tut-section, .detail-*) are still used; the page shell below replaces the
+   old single scrolling .container. */
+:root { --tab-h: calc(62px + env(safe-area-inset-bottom, 0px)); --pin-h: 0px; }
+html, body { height: 100%; }
+body { padding: 0; overflow: hidden; }
+#app { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 560px; margin: 0 auto; }
+.view { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden;
+        -webkit-overflow-scrolling: touch; padding: 12px 14px calc(var(--tab-h) + var(--pin-h) + 18px); }
+.view[hidden] { display: none; }
+#app .mode-btn { width: auto; max-width: none; }  /* undo the old iOS-only full-width rule inside the new layout */
+#app h2.vh { font-size: 1.4rem; margin: 6px 2px 10px; }
+#app .vhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+#app .vhead h2 { margin: 0; font-size: 1.4rem; }
+
+/* top bar */
+.topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.chip-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+            background: var(--panel); color: var(--ink); border: 1px solid var(--track-border); border-radius: 12px;
+            font-size: 1.05rem; cursor: pointer; text-align: left; }
+.chip-btn .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-btn .md { margin-left: auto; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.vtag { color: var(--muted); font-size: 0.72rem; font-family: var(--font-num); white-space: nowrap; }
+.icon-btn { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; font-size: 1.3rem; cursor: pointer;
+            background: var(--panel); color: var(--ink); border: 1px solid var(--track-border); border-radius: 12px; }
+.text-btn { min-height: 44px; padding: 0 16px; font-size: 1rem; cursor: pointer; background: var(--track); color: var(--ink);
+            border: 2px solid var(--track-border); border-radius: 12px; }
+.text-btn:active, .icon-btn:active, .step:active, .chip-btn:active { transform: scale(0.98); }
+
+/* controls */
+.lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.95rem; color: var(--muted); margin: 10px 2px 4px; }
+.lbl b { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+.lbl .v { font-family: var(--font-num); font-size: 1.5rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lbl small { font-size: 0.8rem; }
+.size-row { display: flex; gap: 8px; }
+.size-row .preset-btn { flex: 1; min-height: 48px; font-size: 1.1rem; padding: 0; background: var(--track); color: var(--ink);
+            border: 2px solid var(--track-border); cursor: pointer; }
+.size-row .preset-btn.active { background: var(--ink); color: var(--on-now); border-color: var(--ink); font-weight: 700; }
+.wline { color: var(--muted); font-size: 0.9rem; margin: 2px 2px 0; }
+.wline input { all: unset; width: 3.6em; text-align: right; color: var(--ink); font-family: var(--font-num); }
+.wline .linkish { text-decoration: underline dotted; cursor: pointer; color: var(--ink); background: none; border: 0; padding: 8px 4px; font-size: inherit; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.step { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.5rem; cursor: pointer;
+        background: var(--track); color: var(--ink); border: 2px solid var(--track-border); border-radius: 12px; padding: 0; }
+.step[disabled] { opacity: 0.4; cursor: default; }
+#app input[type=number].big { width: 100%; max-width: none; flex: 1; min-width: 0; font-size: 1.6rem; padding: 6px; height: 44px; }
+#app .slider { height: 40px; border-radius: 22px; touch-action: pan-y; }
+#app .slider::-webkit-slider-thumb { width: 40px; height: 40px; }
+#app .slider::-moz-range-thumb { width: 40px; height: 40px; background: var(--ink); border: 0; border-radius: 50%; }
+.tiles { display: flex; gap: 8px; margin-top: 14px; }
+.tile { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left;
+        background: var(--panel); color: var(--ink); border: 2px solid var(--track-border); border-radius: 12px; font-size: 0.95rem; cursor: pointer; }
+.tile small { display: block; color: var(--muted); font-size: 0.8rem; }
+#pizzaModeToggle.active { border-color: var(--ink); }
+.sw { flex: 0 0 40px; width: 40px; height: 26px; border-radius: 13px; background: var(--track); border: 2px solid var(--track-border); position: relative; }
+.sw i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); }
+#pizzaModeToggle.active .sw { background: var(--ink); }
+#pizzaModeToggle.active .sw i { left: 16px; background: var(--bg); }
+.adj { cursor: default; padding: 0 6px; gap: 4px; }
+.adj .step { flex: 0 0 44px; width: 44px; height: 44px; }
+.tile > span:last-child { white-space: nowrap; }
+.adj .mid { flex: 1; text-align: center; font-family: var(--font-num); font-size: 1.15rem; }
+.adj .mid small { font-family: system-ui, sans-serif; }
+.adj.nz { border-color: var(--ink); }
+.fold { margin-top: 10px; background: var(--panel); border: 1px solid var(--track-border); border-radius: 12px; }
+.fold > summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 14px; color: var(--muted); font-size: 0.98rem; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: '+'; font-size: 1.2rem; }
+.fold[open] > summary::after { content: '\2212'; }
+.fold .inner { padding: 4px 14px 14px; }
+.fold .inner p { margin: 6px 0; color: var(--muted); font-size: 0.9rem; }
+.seg { display: flex; gap: 6px; margin: 8px 0; }
+.seg .mode-btn { margin: 0; min-height: 48px; font-size: 1rem; padding: 6px; flex: 1; }
+.protein-calc { color: var(--muted); font-size: 0.85rem; margin: 14px 2px 0; font-family: var(--font-num); }
+#app #proteinCalc { all: unset; display: block; color: var(--muted); font-size: 0.85rem; margin: 14px 2px 0; font-family: var(--font-num); }
+
+/* pinned result bar */
+#pin { position: fixed; left: 0; right: 0; bottom: var(--tab-h); max-width: 560px; margin: 0 auto; z-index: 50;
+       background: #141c27; border-top: 1px solid var(--track-border); padding: 8px 14px 10px; }
+#pin[hidden] { display: none; }
+#pin .bg-flag { margin: 0 0 6px; max-width: none; padding: 8px 12px; font-size: 0.95rem; text-align: left; }
+#pin #result, #pin #delayed, #pin #delayed2 { font-size: 1.05rem; margin: 3px 0; text-align: left; color: var(--ink);
+       font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+#pin #result { font-size: 1.4rem; font-weight: 700; }
+#pin #result > *, #pin #delayed > *, #pin #delayed2 > * { vertical-align: middle; }
+#pin .cart-row { display: inline-flex; margin: 0 0 0 8px; justify-content: flex-start; gap: 6px; font-size: 13px; vertical-align: middle; }
+#pin .cgm-note { text-align: left; margin: 2px 0 0; font-size: 0.82rem; }
+#pin .ctx { margin: 4px 0 6px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+#pin .ctx .info-link { font-size: 0.8rem; }
+#saveMealBtn { width: 100%; min-height: 50px; margin: 0; font-size: 1.1rem; font-weight: 700; background: var(--ink); color: var(--on-now);
+       border: 0; border-radius: 12px; cursor: pointer; }
+#saveMealBtn:active { transform: scale(0.99); }
+#savedToast { position: fixed; left: 14px; right: 14px; bottom: calc(var(--tab-h) + var(--pin-h) + 8px); max-width: 532px; margin: 0 auto; z-index: 60;
+       background: var(--ink); color: var(--on-now); border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center;
+       justify-content: space-between; gap: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#savedToast[hidden] { display: none; }
+#savedToast button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--bg); color: var(--ink); font-size: 0.95rem; cursor: pointer; }
+
+/* tab bar */
+#tabbar { position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; z-index: 70; height: var(--tab-h);
+          padding-bottom: env(safe-area-inset-bottom, 0px); background: #0d131b; border-top: 1px solid var(--track-border); display: flex; }
+#tabbar button { flex: 1; position: relative; background: none; border: 0; color: var(--muted); font-size: 0.78rem; cursor: pointer;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#tabbar button .ic { font-size: 1.35rem; line-height: 1; }
+#tabbar button.on { color: var(--ink); font-weight: 700; }
+#tabbar button.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; background: var(--ink); border-radius: 0 0 3px 3px; }
+
+/* settings groups */
+.grp { background: var(--panel); border: 1px solid var(--track-border); border-radius: 14px; padding: 4px 14px 10px; margin-bottom: 10px; }
+.grp h3 { font-size: 0.75rem; letter-spacing: .08em; color: var(--muted); margin: 12px 0 4px; font-weight: 600; text-transform: uppercase; }
+.fr { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; flex-wrap: wrap; }
+.fr + .fr { border-top: 1px solid var(--track); }
+.fr .nm { font-size: 1rem; }
+.fr .nm .tooltip { font-size: 0.9rem; }
+#app .fr input[type=number] { width: 110px; font-size: 1.2rem; padding: 8px; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 6px; }
+#app .grp .slider { margin: 6px 0 2px; width: 100%; }
+.pfline { display: flex; align-items: center; gap: 12px; }
+.pfline .slider-value { font-size: 1.3rem; margin: 0; min-width: 3em; text-align: right; }
+#view-help .welcome { margin: 0 0 12px; font-size: 1rem; }
+#view-help .tutorial-text { font-size: 1rem; }
+#view-help .kofi { margin: 24px auto 10px; }
+#view-log #mealLogList { margin-top: 8px; }
+.install-banner { top: 10px; bottom: auto; }
+
+@media print {
+  html, body { height: auto; overflow: visible; }
+  #app, #pin, #tabbar, #savedToast, .modal, .install-banner { display: none !important; }
+}
 	</style>
 </head>
 	
 <body>
-    <!-- ================= MAIN APP UI ================= -->
-  <div class="container">
-    <h1>InhaleToEat 🥩💨</h1>
-    <p class="subtitle">Afrezza dosing • v<span id="app-version-top"></span></p>
+<div id="app">
 
-    <div class="profile-bar">
-        <select id="profileSelect"></select>
-        <button class="tutorial-btn" id="manageProfilesBtn" style="margin:0;">👤 Manage profiles</button>
-        <button class="tutorial-btn" id="openMealLogBtn" style="margin:0;">📋 Meal Log</button>
+  <!-- ============ DOSE (per-meal controls) ============ -->
+  <section class="view" id="view-dose" aria-label="Dose">
+    <div class="topbar">
+      <button class="chip-btn" id="profileChip" aria-haspopup="dialog" aria-label="Switch profile">
+        <span>👤</span><span class="nm" id="profileChipName"></span><span class="md" id="chipMode"></span><span aria-hidden="true">▾</span>
+      </button>
+      <span class="vtag">v<span id="app-version-top"></span></span>
+      <button class="icon-btn" id="gearBtn" aria-label="Settings">⚙</button>
+    </div>
+    <select id="profileSelect" hidden aria-hidden="true"></select>
+
+    <div class="lbl"><span>Protein food portion</span><b>weight of the food</b></div>
+    <div class="size-row">
+      <button class="preset-btn" data-size="XS" onclick="setFoodWeightPreset('XS')" title="Negligible / no protein worth counting — e.g. plain carbs">XS</button>
+      <button class="preset-btn" data-size="S" onclick="setFoodWeightPreset('S')">S</button>
+      <button class="preset-btn" data-size="M" onclick="setFoodWeightPreset('M')">M</button>
+      <button class="preset-btn" data-size="L" onclick="setFoodWeightPreset('L')">L</button>
+    </div>
+    <div class="wline"><input type="number" id="weight" value="300" readonly aria-label="Protein food portion (weight of the food)"> <span id="weightUnit">g</span> <span class="of-food">of food</span>
+      · <button class="linkish" id="openPresetSettings" type="button">edit sizes</button></div>
+
+    <div class="lbl"><span>Real carbs <span class="tooltip" data-tip="Fast-acting carbs">ℹ️</span></span><b>grams</b></div>
+    <div class="stepper">
+      <button class="step" data-target="carbs" data-step="-5" aria-label="5 grams less carbs">−</button>
+      <input type="number" class="big" id="carbs" value="0" min="0" inputmode="numeric" aria-label="Real carbs in grams">
+      <button class="step" data-target="carbs" data-step="5" aria-label="5 grams more carbs">+</button>
     </div>
 
+    <div class="lbl"><span>Protein speed <small>(0 fast → 10 slow)</small> <span class="tooltip" data-tip="Red meat = high">ℹ️</span></span><span class="v" id="pVal">6</span></div>
+    <div class="stepper">
+      <button class="step" data-target="proteinSpeed" data-step="-1" aria-label="Protein speed down">−</button>
+      <input type="range" min="0" max="10" value="6" class="slider" id="proteinSpeed" aria-label="Protein speed">
+      <button class="step" data-target="proteinSpeed" data-step="1" aria-label="Protein speed up">+</button>
+    </div>
+
+    <div class="lbl"><span>Fat load <small>(0 lean → 10 buttered)</small> <span class="tooltip" data-tip="Delays emptying">ℹ️</span></span><span class="v" id="fVal">6</span></div>
+    <div class="stepper">
+      <button class="step" data-target="fatLoad" data-step="-1" aria-label="Fat load down">−</button>
+      <input type="range" min="0" max="10" value="6" class="slider" id="fatLoad" aria-label="Fat load">
+      <button class="step" data-target="fatLoad" data-step="1" aria-label="Fat load up">+</button>
+    </div>
+
+    <div class="tiles">
+      <button class="tile" id="pizzaModeToggle" type="button" aria-pressed="false">
+        <span class="sw"><i></i></span><span>🍕 Pizza mode<small id="pizzaModeDesc">Off</small></span>
+      </button>
+      <div class="tile adj" id="adjTile">
+        <button class="step" data-target="sensitivityAdjust" data-step="-10" aria-label="Today's adjustment down 10 percent">−</button>
+        <div class="mid"><small>Today's adj.</small><span id="adjDisp">0%</span></div>
+        <button class="step" data-target="sensitivityAdjust" data-step="10" aria-label="Today's adjustment up 10 percent">+</button>
+        <input type="range" min="-40" max="60" step="10" value="0" id="sensitivityAdjust" hidden>
+        <span id="sensVal" hidden></span>
+      </div>
+    </div>
+    <p class="hint" style="margin:6px 2px 0;">Pizza mode: high-fat, high-carb meals · Today's adjustment: illness, exercise, stress. Both reset on reload.
+      <span class="info-link" data-tut="tut-pizza">ℹ️ Pizza mode</span></p>
+
+    <details class="fold" id="bgDetails">
+      <summary>BG &amp; trend (optional)</summary>
+      <div class="inner">
+        <p>Never used in dosing math — just a caution flag. <span class="info-link" data-tut="tut-bgflag">ℹ️ What's this?</span></p>
+        <div class="stepper" style="justify-content:center;margin:6px 0;"><input type="number" step="1" min="0" id="currentBG" placeholder="BG" class="big" style="max-width:140px;text-align:center;" aria-label="Current blood glucose"></div>
+        <div class="seg">
+          <button class="mode-btn" data-trend="rising" id="trend-rising">↗ Rising</button>
+          <button class="mode-btn" data-trend="flat" id="trend-flat">→ Flat</button>
+          <button class="mode-btn" data-trend="falling" id="trend-falling">↘ Falling</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>ⓘ Safety note</summary>
+      <div class="inner"><p style="color:var(--warn);"><strong>Safety note:</strong> For severe gastroparesis, predictive splits may be unreliable. Dose reactively.</p></div>
+    </details>
+
+    <div id="proteinCalc">≈ 63 g protein (+ 38 g equiv.) + 0 g real carbs</div>
+  </section>
+
+  <!-- ============ LOG ============ -->
+  <section class="view" id="view-log" aria-label="Meal log" hidden>
+    <div class="vhead"><h2>Meal log</h2></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <button class="text-btn" id="copySummaryBtn">📋 Copy last 10 meals</button>
+      <button class="text-btn" id="printReportBtn">🖨️ Print / export full report</button>
+    </div>
+    <p class="hint">Last 120 saved meals for this profile. Tap a meal's outcome once you know how it went.
+      <span class="info-link" data-tut="tut-meallog">ℹ️ How does this work?</span></p>
+    <div id="mealLogList"></div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="view" id="view-help" aria-label="Help" hidden>
+    <div class="vhead"><h2>Help &amp; tutorial</h2></div>
     <div class="welcome">
-        Now a full Progressive Web App.<br>
-        Add to home screen: iPhone → Share → Add to Home Screen | Android → Menu → Install app.<br>
-        Works offline, auto-updates, full-screen experience.
+      <strong>InhaleToEat</strong> · Afrezza dosing · v<span id="app-version"></span> · build <span id="build-id"></span><br>
+      Getting around: <strong>Dose</strong> · <strong>Log</strong> · <strong>Help</strong> tabs at the bottom; ⚙ (top right of Dose) opens Settings.<br>
+      A full Progressive Web App. Add to home screen: iPhone → Share → Add to Home Screen | Android → Menu → Install app.
+      Works offline and updates itself.
     </div>
+    <div class="tutorial-accordion">
 
-    <div class="settings">
-        <div class="row">
-            <span class="label">Afrezza Carb Ratio <span class="tooltip" data-tip="Grams carbs per 4u (30–45 typical)">ℹ️</span>:</span>
-            <input type="number" step="1" id="acr" value="35">
-            <button class="tutorial-btn" id="open-tutorial">How to find your numbers?</button>
-        </div>
-
-        <div class="row">
-            <span class="label">Basal dose <span class="tooltip" data-tip="Your current daily basal/long-acting insulin dose, for your own records. Pump users: enter your total daily basal. Not used in any calculation here — update it whenever your regimen changes.">ℹ️</span>:</span>
-            <input type="number" step="0.5" min="0" id="basalDose" value="" placeholder="optional">
-        </div>
-        <div class="mode-desc" style="margin-top:-4px;">Pump users: enter your total daily basal.</div>
-
-        <div class="row">
-            <span class="label">Basal approach <span class="tooltip" data-tip="How you cover basal alongside Afrezza, for your own and your provider's reference. Not used in any calculation here — update it whenever your regimen changes.">ℹ️</span>:</span>
-            <select id="basalType" class="basal-select" aria-label="Basal approach">
-                <option value="">Not set</option>
-                <option value="none">Afrezza only</option>
-                <option value="pump">Afrezza + pump</option>
-                <option value="long">Afrezza + long-acting</option>
-                <option value="untethered">Afrezza + pump + long-acting</option>
-            </select>
-        </div>
-
-        <div class="row">
-            <span class="label">Target range <span class="tooltip" data-tip="Your postprandial target range, for your own and your provider's reference on the printed report. Not used in any calculation or outcome tagging here — update whenever your target changes.">ℹ️</span>:</span>
-            <input type="number" step="1" min="0" id="targetLow" value="" placeholder="low" style="max-width:80px;">
-            <span class="label" style="flex:0;">–</span>
-            <input type="number" step="1" min="0" id="targetHigh" value="" placeholder="high" style="max-width:80px;">
-        </div>
-        <div class="mode-desc" id="targetMsg" role="status" style="display:none;margin-top:-4px;">High should be above low — the BG caution flag stays off until the range is fixed.</div>
-
-        <div class="row" style="flex-direction:column; width: 100%;">
-            <p class="slider-label">
-                Today’s Adjustment
-                <span class="tooltip" data-tip="Temporary change for illness, exercise, stress. Resets automatically.">ℹ️</span>
-            </p>
-            <div class="sensitivity-row">
-                <span class="sens-icon left" title="More sensitive">💪</span>
-                <input type="range" min="-40" max="60" step="10" value="0" class="slider sensitivity-slider" id="sensitivityAdjust">
-                <span class="sens-icon right" title="More resistant">🤒</span>
-            </div>
-            <div class="slider-value" id="sensVal">No adjustment</div>
-        </div>
-
-        <p class="slider-label">
-            Protein → Glucose Factor
-            <span class="tooltip" data-tip="0.60 default. Low-carb often 0.6–0.8">ℹ️</span>
-        </p>
-        <div class="pgf-block">
-            <input type="range" min="0" max="100" step="5" value="60" class="slider" id="proteinFactor">
-            <div class="slider-value" id="pfVal">0.60</div>
-        </div>
-
-        <p style="margin:15px 0 5px;font-size:1.3em;">Digestion Mode: <span class="info-link" data-tut="tut-digestion">ℹ️ What's this?</span></p>
-        <div class="digestion-row">
-            <button class="mode-btn" data-mode="slower" id="mode-slower">
-                Slower Digester 🐢<br><span class="mode-desc">Longer / more delay</span>
-            </button>
-            <button class="mode-btn active" data-mode="average" id="mode-average">
-                Average Digester<br><span class="mode-desc">Standard timing</span>
-            </button>
-            <button class="mode-btn" data-mode="fast" id="mode-fast">
-                Faster Digester ⚡<br><span class="mode-desc">Quicker / less delay</span>
-            </button>
-        </div>
-
-        <div class="row" style="justify-content:center; margin-top:15px;">
-            <button class="mode-btn" id="pizzaModeToggle" style="flex:0 1 auto;">🍕 Pizza Mode</button>
-        </div>
-        <p class="mode-desc" id="pizzaModeDesc" style="text-align:center;">Off — for high-fat, high-carb meals with slow, extended digestion (splits carbs like protein, adds a 2nd follow-up dose)</p>
-        <p style="text-align:center;margin-top:2px;"><span class="info-link" data-tut="tut-pizza">ℹ️ Learn more about Pizza Mode</span></p>
-    </div> <div class="input-section" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
-    <div style="text-align: center; width: 100%;">
-        <label class="big-input label">Real carbs (g) <span class="tooltip" data-tip="Fast-acting carbs">ℹ️</span>:</label>
-        <input type="number" class="big-input" id="carbs" value="0">
-    </div>
-
-    <div style="text-align: center; width: 100%;">
-        <label class="big-input label">Protein<span class="tooltip" data-tip="~300g ≈ 10–11 oz">ℹ️</span>:</label>
-        <div class="row" style="gap:5px; justify-content: center;">
-            <input type="number" step="10" class="big-input" id="weight" value="300" readonly>
-            <button id="openPresetSettings" class="tutorial-btn" style="margin:0;">⚙️</button>
-        </div>
-    </div>
-</div>
-
-<div class="unit-toggle" style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
-    <button id="unit-g" class="mode-btn">g</button>
-    <button id="unit-oz" class="mode-btn">oz</button>
-</div>
-
-<div class="preset-row">
-    <button class="preset-btn" onclick="setFoodWeightPreset('XS')" title="Negligible / no protein worth counting — e.g. plain carbs">XS</button>
-    <button class="preset-btn" onclick="setFoodWeightPreset('S')">Small</button>
-    <button class="preset-btn" onclick="setFoodWeightPreset('M')">Medium</button>
-    <button class="preset-btn" onclick="setFoodWeightPreset('L')">Large</button>
-</div>
-
-        <p class="slider-label">Protein speed (0=fast → 10=slow) <span class="tooltip" data-tip="Red meat = high">ℹ️</span></p>
-        <div class="slider-container timing-container">
-
-            <input type="range" min="0" max="10" value="6" class="slider" id="proteinSpeed">
-            <span class="slider-value" id="pVal">6</span>
-        </div>
-
-        <p class="slider-label">Fat load (0=lean → 10=buttered) <span class="tooltip" data-tip="Delays emptying">ℹ️</span></p>
-        <div class="slider-container">
-            <input type="range" min="0" max="10" value="6" class="slider" id="fatLoad">
-            <span class="slider-value" id="fVal">6</span>
-        </div>
-
-        <div class="disclaimer">
-            <strong>Safety note:</strong> For severe gastroparesis, predictive splits may be unreliable. Dose reactively.
-        </div>
-
-        <p class="slider-label" style="margin-bottom:5px;">
-            Current BG & trend <span class="info-link" data-tut="tut-bgflag">ℹ️ What's this?</span>
-            <span style="font-size:0.6em;color:var(--muted);display:block;">(optional — never used in dosing math, just a caution flag)</span>
-        </p>
-        <div class="row" style="justify-content:center;">
-            <input type="number" step="1" min="0" id="currentBG" placeholder="BG" style="max-width:100px;text-align:center;">
-        </div>
-        <div class="digestion-row">
-            <button class="mode-btn" data-trend="rising" id="trend-rising">↗ Rising</button>
-            <button class="mode-btn" data-trend="flat" id="trend-flat">→ Flat</button>
-            <button class="mode-btn" data-trend="falling" id="trend-falling">↘ Falling</button>
-        </div>
-        <div id="bgFlag" class="bg-flag">🚩 Check your BG/trend before dosing — pay extra attention here.</div>
-
-        <div id="proteinCalc">≈ 63 g protein (+ 38 g equiv.) + 0 g real carbs</div>
-        <div id="result">
-            <span id="resultText"></span>
-            <div class="cart-row" id="resultCarts"></div>
-        </div>
-        <div id="delayed">
-            <span id="delayedText"></span>
-            <div class="cart-row" id="delayedCarts"></div>
-        </div>
-        <div id="delayed2" style="font-size:2em;color:var(--ink);text-align:center;margin:10px 0;display:none;font-family:var(--font-num);">
-            <span id="delayed2Text"></span>
-            <div class="cart-row" id="delayed2Carts"></div>
-        </div>
-        <p class="cgm-note" id="cgmNote">Check your CGM before taking this.</p>
-        <p style="text-align:center;margin-top:2px;"><span class="info-link" data-tut="tut-cartridges">ℹ️ What do these chips mean?</span></p>
-
-        <div class="row" style="justify-content:center; margin-top:10px;">
-            <button class="tutorial-btn" id="saveMealBtn" style="margin:0;">💾 Save this meal</button>
-        </div>
-
-       <div class="kofi">
-          <p>
-                If <strong>InhaleToEat</strong> helps you manage meals more confidently,
-  consider supporting continued development.
-          </p>
-          <a href="https://ko-fi.com/eitanrosa" target="_blank" rel="noopener">
-            <img src="https://storage.ko-fi.com/cdn/kofi_s_button.png"
-             alt="Support development on Ko-fi">
-          </a>
-        </div>
-
-<p class="new-feature">
-  InhaleToEat v<span id="app-version"></span>
-  · build <span id="build-id"></span>
-</p>
-
-</div> <!-- end container -->
-
-
-    <!-- Tutorial Modal -->
-    <div id="tutorial-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" id="close-tutorial">×</span>
-            <h2 style="margin-top:0;">How InhaleToEat Works</h2>
-            <div class="tutorial-accordion">
 
                 <details id="tut-acr" class="tut-section">
                     <summary>Finding Your ACR & Protein Factor</summary>
@@ -879,31 +923,36 @@ input[type=number] {
                         Forget injected ratios — Afrezza's hepatic bias and fast clearance mean your numbers will look 'weaker' (higher ACR), and that's normal for smooth control.<br><br>
 
                         <strong>Step 1: Tune ACR with carb-focused meals</strong><br>
-                        • Test a known carb load (e.g., 30g rice or bread, low protein/fat).<br>
+                        • Pick a simple meal you already know well, and keep protein and fat low.<br>
                         • Dose upfront with the app's 'NOW' recommendation.<br>
                         • Monitor BG rise/drop.<br>
                         • Adjust ACR: <strong>higher</strong> if you go low, <strong>lower</strong> if high.<br>
-                        • Typical range: 30–45g carbs per 4u. Many optimized users land 35–40.<br>
+                        • There is no single "right" ACR. People land anywhere from the 30s to the 60s, and it moves with your basal, your sensitivity and time.<br>
                         • For these tests, use the <strong>XS</strong> protein preset — it's fixed at 0g, for meals that are essentially "naked carbs" (plain rice, bread, fruit, a starchy side with nothing to slow it down). That keeps the test honest: Small still carries enough protein to shift the math, which isn't what you want when you're isolating ACR alone.<br><br>
 
                         <strong>Step 2: Tune Protein Factor with zero-carb meals</strong><br>
-                        • Eat high-protein, zero-carb (e.g., 300g steak or chicken — vary fat/speed sliders).<br>
+                        • Choose a high-protein, zero-carb meal you already eat, starting with a smaller portion (vary the fat/speed sliders).<br>
                         • Use the app for dose & split. Monitor 4–5 hours.<br>
                         • Late high → increase PGF (0.65–0.75 typical for low-carb).<br>
                         • Low → decrease PGF.<br><br>
 
                         <strong>Pro tips</strong><br>
-                        • <strong>Start conservative:</strong> Use a higher ACR (40–50) especially if new to Afrezza, sensitive (honeymoon/LADA), or insulin-naïve — this mimics the old Ultra Conservative mode safely.<br>
+                        • <strong>Start conservative:</strong> a higher ACR means smaller doses, so begin there if you are new to Afrezza, still in honeymoon, or insulin-naïve, then adjust with experience.<br>
                         • Log 5–10 meals before finalizing numbers.<br>
                         • Tweak ACR by 5, PGF by 0.05.<br>
-                        • Ratios can vary by time of day, activity, or illness — trust what keeps you in range.
+                        • Ratios can vary by time of day, activity, or illness — trust what keeps you in range.<br><br>
+
+                        <strong>How ACR and basal move together</strong><br>
+                        • Basal fine-tuning matters for anyone using basal insulin, and even more when you use Afrezza well. Basal and mealtime insulin work in synergy: ideally basal covers fasting levels and stable overnight numbers, and Afrezza covers the rest. Too much basal can make Afrezza feel and act too strong, and a lower basal tends to lower the ACR you need, so 4u doses feel smaller and less abrupt.<br>
+                        • Your ACR will usually drift as your basal changes, so expect to retune it. One example: a person starting in honeymoon may begin near 100, drift to about 80, then settle around 60–65 once on basal insulin.<br>
+                        • The app only records your basal and never recommends or changes it. Basal changes are for you and your care team.
                     </div>
                 </details>
 
                 <details id="tut-digestion" class="tut-section">
                     <summary>Digestion Mode: Slower / Average / Faster</summary>
                     <div class="tutorial-text">
-                        This is your personal baseline digestion speed — separate from the Protein Speed and Fat Load sliders, which describe the <em>meal</em>. Digestion Mode describes <em>you</em>, and it's saved per profile, just like ACR.<br><br>
+                        You set it once in ⚙ Settings. This is your personal baseline digestion speed — separate from the Protein Speed and Fat Load sliders, which describe the <em>meal</em>. Digestion Mode describes <em>you</em>, and it's saved per profile, just like ACR.<br><br>
 
                         <strong>Average Digester</strong> — standard timing. Start here. It's the right default for most people, including anyone new to Afrezza.<br><br>
 
@@ -947,15 +996,15 @@ input[type=number] {
                 <details id="tut-meallog" class="tut-section">
                     <summary>Meal Log, Outcomes & the Printed Report</summary>
                     <div class="tutorial-text">
-                        Nothing is saved automatically — tap <strong>💾 Save this meal</strong> only for the meals you actually want a record of. Each profile keeps its 120 most recent saved meals; once you hit 120, the oldest one drops off to make room for the next.<br><br>
+                        Nothing is saved automatically — tap <strong>💾 Save this meal</strong> (in the bar above the tabs) only for the meals you actually want a record of. Each profile keeps its 120 most recent saved meals; once you hit 120, the oldest one drops off to make room for the next.<br><br>
 
-                        Once you know how a saved meal turned out, open <strong>📋 Meal Log</strong> and tag it <strong>Low</strong>, <strong>On target</strong>, or <strong>High</strong>. That's for you and your provider to read patterns from — the app never scores, calculates, or suggests a change based on these tags. Tapped the wrong tag, or logged a duplicate by mistake? Tap 🗑 Delete on that entry to remove it.<br><br>
+                        Once you know how a saved meal turned out, open the <strong>Log</strong> tab (or tap <strong>Set outcome now ▸</strong> in the confirmation that appears right after you save) and tag it <strong>Low</strong>, <strong>On target</strong>, or <strong>High</strong>. That's for you and your provider to read patterns from — the app never scores, calculates, or suggests a change based on these tags. Tapped the wrong tag, or logged a duplicate by mistake? Tap 🗑 Delete on that entry to remove it.<br><br>
 
                         <strong>Details (optional):</strong> when you tap an outcome, a small Details panel opens under that meal. Tap any chips that apply — <em>dose differed, portion differed, follow-up skipped, follow-up late, activity, treated a low</em> — and/or add a short note (up to 100 characters). Everything saves as you go, and you can ignore the panel entirely. A bare "High" or "Low" doesn't say why; these show you and your provider what was going on, so patterns are easier to spot. They appear in the copied summary and the printed report, and the app never scores or interprets them.<br><br>
 
-                        <strong>Copy last 10 meals:</strong> one tap copies a short, one-line-per-meal text summary of your 10 most recent saved meals (newest first) to your clipboard — ready to paste into a Zoom chat, message, or email when you want a quick opinion. Your ACR and Protein Factor appear once at the top when they were the same for all 10; if they changed, they show on each line instead. The full printable report below is unchanged and still has everything.<br><br>
+                        <strong>Copy last 10 meals</strong> (Log tab)<strong>:</strong> one tap copies a short, one-line-per-meal text summary of your 10 most recent saved meals (newest first) to your clipboard — ready to paste into a Zoom chat, message, or email when you want a quick opinion. Your ACR and Protein Factor appear once at the top when they were the same for all 10; if they changed, they show on each line instead. The full printable report below is unchanged and still has everything.<br><br>
 
-                        <strong>Printable report:</strong> one tap turns your current log into a plain black-and-white table — ready to hand to, or save as a PDF for, a healthcare provider. It includes the ACR, Protein Factor, Basal dose (and your Basal approach in the header, if you set one), and Today's Adjustment that were actually in effect for each meal, plus your set target range in the header (flagged if that range changed partway through the meals shown, so nothing is read against the wrong target by mistake).
+                        <strong>Printable report</strong> (Log tab)<strong>:</strong> one tap turns your current log into a plain black-and-white table — ready to hand to, or save as a PDF for, a healthcare provider. It includes the ACR, Protein Factor, Basal dose (and your Basal approach in the header, if you set one), and Today's Adjustment that were actually in effect for each meal, plus your set target range in the header (flagged if that range changed partway through the meals shown, so nothing is read against the wrong target by mistake).
                     </div>
                 </details>
 
@@ -964,7 +1013,7 @@ input[type=number] {
                     <div class="tutorial-text">
                         A dose recommendation that's blind to where you actually are right now is missing something real — 4u might be exactly right at 110 and rising, and a genuinely bad idea at 75 flat or falling. This is an <em>optional</em> pair of fields (Current BG, and a Rising / Flat / Falling trend) that let the app notice that gap and put up a flag — nothing more.<br><br>
 
-                        <strong>What it does:</strong> compares what you enter against your Target Range setting, and shows a red "check before dosing" banner if BG is at or below your target-range low, or in the bottom third of your range with a Flat or Falling trend.<br><br>
+                        <strong>What it does:</strong> compares what you enter (in <strong>BG &amp; trend (optional)</strong> on the Dose screen) against the Target range in ⚙ Settings, and shows a red "check before dosing" banner if BG is at or below your target-range low, or in the bottom third of your range with a Flat or Falling trend.<br><br>
 
                         <strong>What it deliberately doesn't do:</strong> calculate a correction, suggest a smaller or larger dose, or touch the dosing math in any way — that's a different, much higher-stakes kind of tool, and outside what this app is for. A sharp, fast trend is a candidate for an actual correction dose first, which is squarely a conversation with your CGM and your provider, not this app.<br><br>
 
@@ -979,16 +1028,116 @@ input[type=number] {
                     <div class="tutorial-text">
                         Everything in this app lives in your browser, on this device. Clearing browser data, switching phones, or reinstalling can erase it — so it's worth saving a copy now and then.<br><br>
 
-                        <strong>Export:</strong> open <strong>Manage profiles</strong> and tap ⬇️ next to a profile. It saves one small file with that profile's settings and its saved meals. Keep it as a backup, or send it to your workshop facilitator or care team if you choose to share it.<br><br>
+                        <strong>Export:</strong> tap ⚙ on the Dose screen, then <strong>Profiles, backup &amp; import</strong> (the Manage profiles window; the profile picker's <strong>Manage profiles…</strong> button opens it too), and tap ⬇️ next to a profile. It saves one small file with that profile's settings and its saved meals. Keep it as a backup, or send it to your workshop facilitator or care team if you choose to share it.<br><br>
 
-                        <strong>Import:</strong> in the same screen, tap <strong>Import profile file</strong> and pick a file. You choose whether to add it as a new profile or merge its meals into one you already have. Meals that are already there are never duplicated, and your existing settings stay untouched unless you tick the box to replace them.<br><br>
+                        <strong>Import:</strong> in that same Manage profiles window, tap <strong>Import profile file</strong> and pick a file. You choose whether to add it as a new profile or merge its meals into one you already have. Meals that are already there are never duplicated, and your existing settings stay untouched unless you tick the box to replace them.<br><br>
 
                         • The file contains health information — your dosing settings and meal history. Share it only with people you trust.<br>
                         • Files are checked when you import them. Anything that doesn't look like an InhaleToEat profile file is rejected without changing your data.
                     </div>
                 </details>
 
-            </div>
+            
+    </div>
+    <div class="kofi">
+      <p>If <strong>InhaleToEat</strong> helps you manage meals more confidently, consider supporting continued development.</p>
+      <a href="https://ko-fi.com/eitanrosa" target="_blank" rel="noopener">
+        <img src="https://storage.ko-fi.com/cdn/kofi_s_button.png" alt="Support development on Ko-fi">
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS (set once, rarely changed) ============ -->
+  <section class="view" id="view-settings" aria-label="Settings" hidden>
+    <div class="vhead"><h2>Settings</h2><button class="text-btn" id="settingsDoneBtn">Done</button></div>
+
+    <div class="grp">
+      <h3>Profile</h3>
+      <div class="fr"><span class="nm" id="settingsProfileName"></span>
+        <button class="text-btn" id="manageProfilesBtn">👤 Profiles, backup &amp; import</button></div>
+    </div>
+
+    <div class="grp">
+      <h3>Dosing</h3>
+      <div class="fr"><span class="nm">Afrezza Carb Ratio <span class="tooltip" data-tip="Grams carbs per 4u (30–45 typical)">ℹ️</span></span>
+        <input type="number" step="1" id="acr" value="35" inputmode="numeric"></div>
+      <div class="fr"><span class="nm">How to find your numbers</span><button class="text-btn" id="open-tutorial">Open guide</button></div>
+      <div class="fr" style="display:block;padding-top:8px;">
+        <div class="pfline"><span class="nm" style="flex:1;">Protein → Glucose Factor <span class="tooltip" data-tip="0.60 default. Low-carb often 0.6–0.8">ℹ️</span></span>
+          <div class="slider-value" id="pfVal">0.60</div></div>
+        <input type="range" min="0" max="100" step="5" value="60" class="slider" id="proteinFactor" aria-label="Protein glucose factor">
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>Digestion mode <span class="info-link" data-tut="tut-digestion" style="text-transform:none;letter-spacing:0;">ℹ️ What's this?</span></h3>
+      <p class="hint">Your standing digestion speed (for example slower on a GLP-1). Saved per profile.</p>
+      <div class="seg">
+        <button class="mode-btn" data-mode="slower" id="mode-slower">Slower 🐢<br><span class="mode-desc">Longer delay</span></button>
+        <button class="mode-btn active" data-mode="average" id="mode-average">Average<br><span class="mode-desc">Standard</span></button>
+        <button class="mode-btn" data-mode="fast" id="mode-fast">Faster ⚡<br><span class="mode-desc">Less delay</span></button>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>Basal (for reports only)</h3>
+      <div class="fr"><span class="nm">Basal dose <span class="tooltip" data-tip="Your current daily basal/long-acting insulin dose, for your own records. Pump users: enter your total daily basal. Not used in any calculation here — update it whenever your regimen changes.">ℹ️</span></span>
+        <input type="number" step="0.5" min="0" id="basalDose" value="" placeholder="optional"></div>
+      <p class="hint">Pump users: enter your total daily basal.</p>
+      <div class="fr"><span class="nm">Basal approach <span class="tooltip" data-tip="How you cover basal alongside Afrezza, for your own and your provider's reference. Not used in any calculation here — update it whenever your regimen changes.">ℹ️</span></span>
+        <select id="basalType" class="basal-select" aria-label="Basal approach">
+          <option value="">Not set</option>
+          <option value="none">Afrezza only</option>
+          <option value="pump">Afrezza + pump</option>
+          <option value="long">Afrezza + long-acting</option>
+          <option value="untethered">Afrezza + pump + long-acting</option>
+        </select></div>
+    </div>
+
+    <div class="grp">
+      <h3>Target range</h3>
+      <div class="fr"><span class="nm">Low – High <span class="tooltip" data-tip="Your postprandial target range, for your own and your provider's reference on the printed report. Not used in any calculation or outcome tagging here — update whenever your target changes.">ℹ️</span></span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <input type="number" step="1" min="0" id="targetLow" value="" placeholder="low" style="width:80px;">
+          <span>–</span>
+          <input type="number" step="1" min="0" id="targetHigh" value="" placeholder="high" style="width:80px;"></span></div>
+      <div class="hint" id="targetMsg" role="status" style="display:none;">High should be above low — the BG caution flag stays off until the range is fixed.</div>
+    </div>
+
+    <div class="grp">
+      <h3>Units &amp; food sizes</h3>
+      <div class="fr"><span class="nm">Protein food unit</span>
+        <span style="display:flex;gap:6px;"><button id="unit-g" class="mode-btn" style="margin:0;min-width:64px;">g</button><button id="unit-oz" class="mode-btn" style="margin:0;min-width:64px;">oz</button></span></div>
+      <div class="fr"><span class="nm">Protein food portions (S / M / L)</span><button class="text-btn" id="settingsPresetBtn">Edit sizes</button></div>
+    </div>
+  </section>
+
+  <!-- ============ PINNED RESULT (Dose screen only) ============ -->
+  <div id="pin" role="region" aria-label="Dose result">
+    <div id="bgFlag" class="bg-flag">🚩 Check your BG/trend before dosing — pay extra attention here.</div>
+    <div id="result"><span id="resultText"></span><div class="cart-row" id="resultCarts"></div></div>
+    <div id="delayed"><span id="delayedText"></span><div class="cart-row" id="delayedCarts"></div></div>
+    <div id="delayed2" style="display:none;"><span id="delayed2Text"></span><div class="cart-row" id="delayed2Carts"></div></div>
+    <p class="cgm-note" id="cgmNote">Check your CGM before taking this.</p>
+    <div class="ctx"><span id="resultContext"></span><span class="info-link" data-tut="tut-cartridges">ℹ️ Chips</span></div>
+    <button id="saveMealBtn" type="button">💾 Save this meal</button>
+  </div>
+
+  <div id="savedToast" role="status" hidden><span>Meal saved.</span><button id="toastLogBtn" type="button">Set outcome now ▸</button></div>
+
+  <nav id="tabbar" aria-label="Main">
+    <button data-tab="dose" class="on" aria-current="page"><span class="ic">💉</span>Dose</button>
+    <button data-tab="log"><span class="ic">📋</span>Log</button>
+    <button data-tab="help"><span class="ic">❓</span>Help</button>
+  </nav>
+</div>
+
+    <div id="picker-modal" class="modal">
+        <div class="modal-content" style="max-width:420px;">
+            <span class="close" id="close-picker">×</span>
+            <h2 style="margin-top:0;">Switch profile</h2>
+            <div id="pickerList"></div>
+            <button class="text-btn" id="pickerManageBtn" style="margin-top:12px;width:100%;">Manage profiles…</button>
         </div>
     </div>
 
@@ -996,24 +1145,24 @@ input[type=number] {
 		<div class="modal-content">
 			<span class="close" id="close-preset">×</span>
 
-			<h2>Protein portion presets</h2>
+			<h2>Protein food portion presets</h2>
 			<p style="color:var(--muted);margin-bottom:10px;">
-      Adjust portion sizes used by Small / Medium / Large buttons.
+      Enter the weight of the food itself (an 11 oz steak is 11 oz), not grams of pure protein. The app works out the protein for you.
 			</p>
 
 			<div class="row">
 				<label>S</label>
-				<input type="number" id="presetS" step="10" min="20"> g
+				<input type="number" id="presetS" step="10" min="20"> <span class="presetUnit">g</span>
 			</div>
 
 			<div class="row">
 				<label>M</label>
-				<input type="number" id="presetM" step="10" min="20"> g
+				<input type="number" id="presetM" step="10" min="20"> <span class="presetUnit">g</span>
 			</div>
 
 			<div class="row">
 				<label>L</label>
-				<input type="number" id="presetL" step="10" min="20"> g
+				<input type="number" id="presetL" step="10" min="20"> <span class="presetUnit">g</span>
 			</div>
 
 			<p id="presetMsg" role="status" style="display:none;color:var(--muted);margin-top:10px;">Enter a number above 0 — the previous value was kept.</p>
@@ -1047,21 +1196,7 @@ input[type=number] {
 		</div>
 	</div> <!-- closes #profile-modal -->
 
-	<div id="meallog-modal" class="modal">
-		<div class="modal-content">
-			<span class="close" id="close-meallog-modal">×</span>
-			<h2>Meal Log</h2>
-			<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-				<button class="tutorial-btn" id="copySummaryBtn" style="margin:0;">📋 Copy last 10 meals</button>
-				<button class="tutorial-btn" id="printReportBtn" style="margin:0;">🖨️ Print / export full report</button>
-			</div>
-			<p style="color:var(--muted);margin-bottom:10px;">
-      Last 120 saved meals for this profile. Tap a meal's outcome once you know how it went.
-      <span class="info-link" data-tut="tut-meallog">ℹ️ How does this work?</span>
-			</p>
-			<div id="mealLogList"></div>
-		</div>
-	</div> <!-- closes #meallog-modal -->
+
 
   
     <!-- Main App Script -->
@@ -1266,9 +1401,6 @@ window.onclick = (event) => {
     if (event.target === document.getElementById('profile-modal')) {
         document.getElementById('profile-modal').style.display = 'none';
     }
-    if (event.target === document.getElementById('meallog-modal')) {
-        document.getElementById('meallog-modal').style.display = 'none';
-    }
 };
 
 // --- 4. UI SYNC ---
@@ -1279,6 +1411,12 @@ function updateProteinDisplay() {
         inputs.weight.value = Math.round(weightInGrams);
     }
     
+    document.getElementById('weightUnit').textContent = proteinUnit === 'oz' ? 'oz' : 'g';
+    document.querySelectorAll('.presetUnit').forEach(el => { el.textContent = proteinUnit === 'oz' ? 'oz' : 'g'; });
+    const matchSize = ['XS', 'S', 'M', 'L'].find(sz =>
+        Math.abs(weightInGrams - (sz === 'XS' ? 0 : foodPresets[sz])) < 0.01);
+    document.querySelectorAll('.size-row .preset-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.size === matchSize));
     document.getElementById('unit-g').classList.toggle('active', proteinUnit === 'g');
     document.getElementById('unit-oz').classList.toggle('active', proteinUnit === 'oz');
     document.getElementById('mode-slower').classList.toggle('active', currentMode === 'slower');
@@ -1338,9 +1476,8 @@ let pizzaMode = false;
 document.getElementById('pizzaModeToggle').onclick = function() {
     pizzaMode = !pizzaMode;
     this.classList.toggle('active', pizzaMode);
-    document.getElementById('pizzaModeDesc').textContent = pizzaMode
-        ? 'On — carbs now split like protein, and the follow-up dose is spread across two checkpoints instead of one.'
-        : 'Off — for high-fat, high-carb meals with slow, extended digestion (splits carbs like protein, adds a 2nd follow-up dose)';
+    this.setAttribute('aria-pressed', pizzaMode ? 'true' : 'false');
+    document.getElementById('pizzaModeDesc').textContent = pizzaMode ? 'On' : 'Off';
     calc();
 };
 
@@ -1509,7 +1646,7 @@ function updateEntryDetails(profileId, ts, mutate) {
 
 // Re-render the list without losing the person's place in a long log.
 function rerenderMealLogKeepScroll(scrollToOpenPanel) {
-    const scroller = document.getElementById('mealLogList').closest('.modal-content');
+    const scroller = document.getElementById('mealLogList').closest('.view');
     const top = scroller ? scroller.scrollTop : 0;
     renderMealLog();
     if (scroller) scroller.scrollTop = top;
@@ -1727,15 +1864,6 @@ function confirmDeleteMeal(entry, row, profileId) {
 
 document.getElementById('saveMealBtn').onclick = saveMeal;
 
-document.getElementById('openMealLogBtn').onclick = () => {
-    openDetailsTs = null;
-    renderMealLog();
-    document.getElementById('meallog-modal').style.display = 'flex';
-};
-
-document.getElementById('close-meallog-modal').onclick = () => {
-    document.getElementById('meallog-modal').style.display = 'none';
-};
 
 // --- 5e. PRINTABLE REPORT ---
 // Chronological (oldest first) rather than the modal's newest-first
@@ -1969,6 +2097,7 @@ function renderProfileSelect() {
         if (pid === id) opt.selected = true;
         sel.appendChild(opt);
     });
+    updateProfileChip();
 }
 
 document.getElementById('profileSelect').addEventListener('change', function() {
@@ -1976,6 +2105,7 @@ document.getElementById('profileSelect').addEventListener('change', function() {
     loadSavedSettings();
     updateProteinDisplay();
     renderProfileList();
+    updateProfileChip();
 });
 
 document.getElementById('manageProfilesBtn').onclick = () => {
@@ -2690,6 +2820,23 @@ function updateFollowUpNote() {
     const hasFollowUp = inputs.delayedText.textContent.indexOf('Then') === 0
         || inputs.delayed2.style.display !== 'none';
     el.style.display = hasFollowUp ? 'block' : 'none';
+    updateResultContext();
+}
+
+// Display-only: a one-line reminder of what is shaping the dose, so moving
+// Digestion Mode into Settings never hides it.
+function updateResultContext() {
+    const mode = (currentMode === 'slower' || currentMode === 'fast') ? currentMode : 'average';
+    const adjV = parseInt(inputs.sensitivityAdjust.value || 0);
+    const adjTxt = adjV === 0 ? 'no adjustment' : ((adjV > 0 ? '+' : '') + adjV + '% adj');
+    const ctx = document.getElementById('resultContext');
+    if (ctx) ctx.textContent = DIGESTION_LABELS[mode] + ' digestion · Pizza ' + (pizzaMode ? 'on' : 'off') + ' · ' + adjTxt;
+    const d = document.getElementById('adjDisp');
+    if (d) d.textContent = (adjV > 0 ? '+' : '') + adjV + '%';
+    const tile = document.getElementById('adjTile');
+    if (tile) tile.classList.toggle('nz', adjV !== 0);
+    const cm = document.getElementById('chipMode');
+    if (cm) cm.textContent = DIGESTION_LABELS[mode];
 }
 
 // Basal dose is purely informational — never read by calc() — so it
@@ -2748,10 +2895,8 @@ function openTutorial(sectionId) {
     // since all modals share a z-index, whichever is later in the DOM
     // paints on top, so close any other open modal first or the tutorial
     // modal would open invisibly behind it.
-    document.querySelectorAll('.modal').forEach(m => {
-        if (m.id !== 'tutorial-modal') m.style.display = 'none';
-    });
-    document.getElementById('tutorial-modal').style.display = 'flex';
+    document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; });
+    showView('help');
     if (sectionId) {
         document.querySelectorAll('.tut-section').forEach(d => { d.open = (d.id === sectionId); });
         const target = document.getElementById(sectionId);
@@ -2759,15 +2904,129 @@ function openTutorial(sectionId) {
     }
 }
 document.getElementById('open-tutorial').onclick = () => openTutorial('tut-acr');
-document.getElementById('close-tutorial').onclick = () => document.getElementById('tutorial-modal').style.display = 'none';
 document.querySelectorAll('.info-link').forEach(el => {
     el.addEventListener('click', () => openTutorial(el.dataset.tut));
 });
+
+
+// --- 6b. v2 NAVIGATION, STEPPERS, PROFILE PICKER, SAVE TOAST (presentation only) ---
+const VIEW_NAMES = ['dose', 'log', 'help', 'settings'];
+let currentView = 'dose';
+
+function applyView(name) {
+    VIEW_NAMES.forEach(v => { document.getElementById('view-' + v).hidden = (v !== name); });
+    const tabFor = (name === 'settings') ? 'dose' : name;   // Settings opens from the Dose screen
+    document.querySelectorAll('#tabbar [data-tab]').forEach(t => {
+        const on = t.dataset.tab === tabFor;
+        t.classList.toggle('on', on);
+        if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    document.getElementById('pin').hidden = (name !== 'dose');
+    if (name !== 'dose') document.getElementById('savedToast').hidden = true;
+    currentView = name;
+    if (name === 'log') { openDetailsTs = null; renderMealLog(); }
+    if (name === 'settings') document.getElementById('settingsProfileName').textContent = getActiveProfile().profiles[getActiveProfile().id].name;
+    updatePinSpace();
+}
+
+// Dose is the home screen. Any other screen is one history step above it, so the
+// system Back button returns to Dose instead of leaving the app mid-meal.
+function showView(name) {
+    if (name === currentView) return;
+    if (name === 'dose') {
+        if (history.state && history.state.v && history.state.v !== 'dose') { history.back(); return; }
+        applyView('dose');
+        return;
+    }
+    try {
+        if (currentView === 'dose') history.pushState({ v: name }, '');
+        else history.replaceState({ v: name }, '');
+    } catch (e) { /* history unavailable (e.g. sandboxed preview): navigation still works */ }
+    applyView(name);
+}
+try { history.replaceState({ v: 'dose' }, ''); } catch (e) {}
+window.addEventListener('popstate', e => {
+    document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; });
+    applyView((e.state && e.state.v) || 'dose');
+});
+document.querySelectorAll('#tabbar [data-tab]').forEach(t => t.addEventListener('click', () => showView(t.dataset.tab)));
+document.getElementById('gearBtn').addEventListener('click', () => showView('settings'));
+document.getElementById('settingsDoneBtn').addEventListener('click', () => showView('dose'));
+document.getElementById('settingsPresetBtn').addEventListener('click', () => document.getElementById('openPresetSettings').click());
+
+// Room under the scrolling content for the pinned bar (its height changes with Pizza mode)
+function updatePinSpace() {
+    const pin = document.getElementById('pin');
+    document.documentElement.style.setProperty('--pin-h', pin.hidden ? '0px' : pin.offsetHeight + 'px');
+}
+if (window.ResizeObserver) new ResizeObserver(updatePinSpace).observe(document.getElementById('pin'));
+window.addEventListener('resize', updatePinSpace);
+
+// -/+ buttons: same 'input' event a finger drag fires, so calc() and saving behave identically
+document.querySelectorAll('[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.target);
+        const min = el.min === '' ? -Infinity : parseFloat(el.min);
+        const max = el.max === '' ? Infinity : parseFloat(el.max);
+        let v = parseFloat(el.value);
+        if (isNaN(v)) v = 0;
+        v = Math.min(max, Math.max(min, v + parseFloat(btn.dataset.step)));
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+});
+
+// Profile chip -> quick picker
+function updateProfileChip() {
+    const { id, profiles } = getActiveProfile();
+    const nm = document.getElementById('profileChipName');
+    if (nm && profiles[id]) nm.textContent = profiles[id].name;
+}
+function closePicker() { document.getElementById('picker-modal').style.display = 'none'; }
+document.getElementById('profileChip').addEventListener('click', () => {
+    const { id, profiles } = getActiveProfile();
+    const box = document.getElementById('pickerList');
+    box.innerHTML = '';
+    Object.keys(profiles).forEach(pid => {
+        const b = document.createElement('button');
+        b.className = 'mode-btn' + (pid === id ? ' active' : '');
+        b.style.cssText = 'display:block;width:100%;margin:6px 0;min-height:48px;text-align:left;';
+        b.textContent = (pid === id ? '✓ ' : '') + profiles[pid].name;
+        b.onclick = () => {
+            if (pid !== id) {
+                const sel = document.getElementById('profileSelect');
+                sel.value = pid;
+                sel.dispatchEvent(new Event('change'));
+            }
+            closePicker();
+        };
+        box.appendChild(b);
+    });
+    document.getElementById('picker-modal').style.display = 'flex';
+});
+document.getElementById('close-picker').addEventListener('click', closePicker);
+document.getElementById('picker-modal').addEventListener('click', e => { if (e.target.id === 'picker-modal') closePicker(); });
+document.getElementById('pickerManageBtn').addEventListener('click', () => { closePicker(); document.getElementById('manageProfilesBtn').click(); });
+
+// After Save: stay on Dose, confirm, and offer a shortcut to set the outcome later
+let toastTimer = null;
+document.getElementById('saveMealBtn').addEventListener('click', () => {
+    const t = document.getElementById('savedToast');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 7000);
+});
+document.getElementById('toastLogBtn').addEventListener('click', () => {
+    document.getElementById('savedToast').hidden = true;
+    showView('log');
+});
+document.getElementById('profile-modal').addEventListener('click', () => {}); // (modal overlay close handled by window.onclick)
 
 // Run order: Profiles -> Settings -> UI -> Math
 loadSavedSettings();
 updateProteinDisplay();
 renderProfileSelect();
+updatePinSpace();
 </script>
  
     <!-- PWA Install Logic -->
