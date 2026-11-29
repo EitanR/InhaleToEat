@@ -4,8 +4,8 @@
   "description": "Client-side Afrezza dosing assistant for mixed meals, modeling protein and fat effects on glucose timing.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1a1a2e",
-  "theme_color": "#1a1a2e",
+  "background_color": "#10161F",
+  "theme_color": "#10161F",
   "icons": [
     {
       "src": "icon-192.png",
