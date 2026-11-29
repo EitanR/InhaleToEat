@@ -1,4 +1,4 @@
-const CACHE_NAME = 'inhale-to-eat-v1.12.1';
+const CACHE_NAME = 'inhale-to-eat-v2.0.0';
 
 // The page itself must be cached for the app to work offline, so if any of
 // these fail the install fails (and is retried later).
