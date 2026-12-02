@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   InhaleToEat - Afrezza Dosing Tool
-  Version: 2.0.2 (Nov 2026)
+  Version: 2.0.3 (Dec 2026)
   Author: Eitan Rosa
  
   Licensed under Polyform Noncommercial 1.0.0
@@ -36,8 +36,8 @@
     <script>
 window.APP_META = {
   name: "InhaleToEat",
-  version: "2.0.2",
-  build: "2026-11-29"
+  version: "2.0.3",
+  build: "2026-12-02"
 };
 </script>
  
@@ -867,6 +867,27 @@ body { padding: 0; overflow: hidden; }
        box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 #noticeToast[hidden] { display: none; }
 #saveMealBtn[disabled] { opacity: 0.7; cursor: default; }
+/* v2.0.3: the saved toast carries the whole saved plan, so it wraps: text on
+   its own full-width line, the "Set outcome now" button under it. */
+#savedToast { flex-wrap: wrap; }
+#savedToast > span { flex: 1 1 100%; line-height: 1.35; }
+#savedToast > button { margin-left: auto; }
+
+/* v2.0.3: New meal + Save share one row, so the dose bar doesn't get taller */
+.pin-actions { display: flex; gap: 8px; }
+.pin-actions #saveMealBtn { flex: 1; width: auto; }
+#newMealBtn { flex: 0 0 auto; min-height: 50px; padding: 0 14px; font-size: 1rem; border-radius: 12px; cursor: pointer;
+              background: var(--track); color: var(--ink); border: 2px solid var(--track-border); }
+#newMealBtn:active { transform: scale(0.98); }
+
+/* v2.0.3: Pizza "If needed" follow-up. Marked by the ⚑ icon, the words
+   "If needed", a dashed outlined cartridge chip and a note, plus warn color
+   on the text, so it never relies on color alone. */
+#delayed2 .ifn-mark, #delayed2 .ifn-note { display: none; }
+#delayed2.if-needed .ifn-mark { display: inline; color: var(--warn); }
+#delayed2.if-needed #delayed2Text { color: var(--warn); }
+#delayed2.if-needed .ifn-note { display: block; font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--warn); margin: 1px 0 2px; }
+#delayed2.if-needed .cart-chip { background: transparent !important; color: var(--u4) !important; outline: 2px dashed var(--u4); outline-offset: -2px; }
 
 @media print {
   html, body { height: auto; overflow: visible; }
@@ -932,7 +953,7 @@ body { padding: 0; overflow: hidden; }
         <span id="sensVal" hidden></span>
       </div>
     </div>
-    <p class="hint" style="margin:6px 2px 0;">Pizza mode: high-fat, high-carb meals · Today's adjustment: illness, exercise, stress. Both reset on reload.
+    <p class="hint" style="margin:6px 2px 0;">Pizza mode: high-fat, high-carb meals · Today's adjustment: illness, exercise, stress. Every meal starts fresh: these and the sliders reset after Save, New meal, or a profile switch.
       <span class="info-link" data-tut="tut-pizza">ℹ️ Pizza mode</span></p>
 
     <details class="fold" id="bgDetails">
@@ -1039,9 +1060,11 @@ body { padding: 0; overflow: hidden; }
 
                         <strong>What it changes:</strong> carbs get split pre/later the same way protein already is, and a second, later follow-up checkpoint appears (staggered further out than the normal one) to catch the extended glycemic wave.<br><br>
 
+                        <strong>"If needed" follow-up:</strong> when the later part of the dose is too small to split into two checkpoints (for example a single 4u cartridge), Pizza Mode shows one extra line marked <strong>⚑ If needed: 4 u in …</strong> at the late checkpoint, with a dashed chip. It is <em>not</em> part of the totals above it. Take it only if your CGM shows a late rise at that time; otherwise skip it. If you take it, tag the meal <strong>⚑ If-needed taken</strong> in the Log.<br><br>
+
                         <strong>What it doesn't change:</strong> normal-mode dosing math is completely untouched when this toggle is off — Pizza Mode is opt-in, per meal.<br><br>
 
-                        • It's a one-meal toggle, not a saved setting — turn it on right before dosing that specific meal, and it resets afterward.<br>
+                        • It's a one-meal toggle, not a saved setting — turn it on right before dosing that specific meal. It resets after you save the meal, tap ↺ New meal, or switch profile.<br>
                         • If you're not sure a meal qualifies, ask: "is this high in <strong>both</strong> fat and carbs?" If it's just one or the other, you probably don't need it.
                     </div>
                 </details>
@@ -1060,11 +1083,11 @@ body { padding: 0; overflow: hidden; }
                 <details id="tut-meallog" class="tut-section">
                     <summary>Meal Log, Outcomes & the Printed Report</summary>
                     <div class="tutorial-text">
-                        Nothing is saved automatically — tap <strong>💾 Save this meal</strong> (in the bar above the tabs) only for the meals you actually want a record of. Each profile keeps its 120 most recent saved meals; once you hit 120, the oldest one drops off to make room for the next.<br><br>
+                        Nothing is saved automatically — tap <strong>💾 Save this meal</strong> (in the bar above the tabs) only for the meals you actually want a record of. After saving, the confirmation repeats the plan you saved (including follow-up times) and the Dose screen starts a fresh meal: carbs, sliders, Pizza Mode, Today's Adjustment and BG go back to their defaults (your protein portion stays). <strong>↺ New meal</strong> does the same without saving, and so does switching profile. Each profile keeps its 120 most recent saved meals; once you hit 120, the oldest one drops off to make room for the next.<br><br>
 
                         Once you know how a saved meal turned out, open the <strong>Log</strong> tab (or tap <strong>Set outcome now ▸</strong> in the confirmation that appears right after you save) and tag it <strong>Low</strong>, <strong>On target</strong>, or <strong>High</strong>. That's for you and your provider to read patterns from — the app never scores, calculates, or suggests a change based on these tags. Tapped the wrong tag, or logged a duplicate by mistake? Tap 🗑 Delete on that entry to remove it.<br><br>
 
-                        <strong>Details (optional):</strong> when you tap an outcome, a small Details panel opens under that meal. Tap any chips that apply — <em>dose differed, portion differed, follow-up skipped, follow-up late, activity, treated a low</em> — and/or add a short note (up to 100 characters). Everything saves as you go, and you can ignore the panel entirely. A bare "High" or "Low" doesn't say why; these show you and your provider what was going on, so patterns are easier to spot. They appear in the copied summary and the printed report, and the app never scores or interprets them.<br><br>
+                        <strong>Details (optional):</strong> when you tap an outcome, a small Details panel opens under that meal. Tap any chips that apply — <em>dose differed, portion differed, follow-up skipped, follow-up late, activity, treated a low, if-needed dose taken</em> — and/or add a short note (up to 100 characters). Everything saves as you go, and you can ignore the panel entirely. A bare "High" or "Low" doesn't say why; these show you and your provider what was going on, so patterns are easier to spot. They appear in the copied summary and the printed report, and the app never scores or interprets them.<br><br>
 
                         <strong>Copy last 10 meals</strong> (Log tab)<strong>:</strong> one tap copies a short, one-line-per-meal text summary of your 10 most recent saved meals (newest first) to your clipboard — ready to paste into a Zoom chat, message, or email when you want a quick opinion. Your ACR and Protein Factor appear once at the top when they were the same for all 10; if they changed, they show on each line instead. The full printable report below is unchanged and still has everything.<br><br>
 
@@ -1190,6 +1213,17 @@ body { padding: 0; overflow: hidden; }
         <span style="display:flex;gap:6px;"><button id="unit-g" class="mode-btn" style="margin:0;min-width:64px;">g</button><button id="unit-oz" class="mode-btn" style="margin:0;min-width:64px;">oz</button></span></div>
       <div class="fr"><span class="nm">Protein food portions (S / M / L)</span><button class="text-btn" id="settingsPresetBtn">Edit sizes</button></div>
     </div>
+
+    <div class="grp">
+      <h3>Display</h3>
+      <p class="hint">Size of text and buttons on this device (all profiles).</p>
+      <div class="seg" role="group" aria-label="Display size">
+        <button class="mode-btn" data-zoom="1" type="button">Normal</button>
+        <button class="mode-btn" data-zoom="1.15" type="button">Large</button>
+        <button class="mode-btn" data-zoom="1.3" type="button">Extra large</button>
+      </div>
+      <p class="hint" id="desktopModeNote" hidden>Your browser is in “Desktop site” mode, so the app has resized itself to fit. For the sharpest view, turn off Desktop site in Chrome’s ⋮ menu.</p>
+    </div>
   </section>
 
   <!-- ============ PINNED RESULT (Dose screen only) ============ -->
@@ -1198,10 +1232,13 @@ body { padding: 0; overflow: hidden; }
     <div id="bgFlag" class="bg-flag">🚩 Check your BG/trend before dosing — pay extra attention here.</div>
     <div id="result"><span id="resultText"></span><div class="cart-row" id="resultCarts"></div></div>
     <div id="delayed"><span id="delayedText"></span><div class="cart-row" id="delayedCarts"></div></div>
-    <div id="delayed2" style="display:none;"><span id="delayed2Text"></span><div class="cart-row" id="delayed2Carts"></div></div>
+    <div id="delayed2" style="display:none;"><span class="ifn-mark" aria-hidden="true">⚑ </span><span id="delayed2Text"></span><div class="cart-row" id="delayed2Carts"></div><span class="ifn-note">Only if your CGM shows a late rise — not part of the totals above.</span></div>
     <p class="cgm-note" id="cgmNote">Check your CGM before taking this.</p>
     <div class="ctx"><span id="resultContext"></span><span class="info-link" data-tut="tut-cartridges">ℹ️ Chips</span></div>
-    <button id="saveMealBtn" type="button">💾 Save this meal</button>
+    <div class="pin-actions">
+      <button id="newMealBtn" type="button" aria-label="Start a new meal: clears carbs, sliders, Pizza mode, Today's adjustment and BG">↺ New meal</button>
+      <button id="saveMealBtn" type="button">💾 Save this meal</button>
+    </div>
   </div>
 
   <div id="savedToast" role="status" hidden><span>Meal saved.</span><button id="toastLogBtn" type="button">Set outcome now ▸</button></div>
@@ -1373,6 +1410,7 @@ function updateActiveProfile(patch) {
 
 // --- 2. THE PERSISTENCE ENGINE (loads the active profile's settings) ---
 let settingsLoadedOnce = false;
+let lastLostDrafts = '';   // set by loadSavedSettings(); lets the profile-switch notice include it
 function loadSavedSettings() {
     const { id, profiles } = getActiveProfile();
     const p = profiles[id];
@@ -1381,11 +1419,13 @@ function loadSavedSettings() {
     // switching profiles throws it away (and says so).
     // (Skipped on the very first load, when the boxes haven't been filled yet.)
     const lostDrafts = settingsLoadedOnce ? pendingDraftSummary() : '';
+    const wasLoaded = settingsLoadedOnce;
     settingsLoadedOnce = true;
 
     document.getElementById('acr').value = p.acr;
     document.getElementById('proteinFactor').value = p.pf;
     syncConfirmedSettings();
+    lastLostDrafts = lostDrafts;
     if (lostDrafts) showNotice(lostDrafts);
     document.getElementById('basalDose').value = p.basalDose || '';
     document.getElementById('basalType').value = BASAL_TYPE_LABELS[p.basalType] ? p.basalType : '';
@@ -1409,6 +1449,11 @@ function loadSavedSettings() {
     currentMode = p.mode;
     weightInGrams = p.weightGrams;
     foodPresets = p.foodPresets || { ...DEFAULT_FOOD_PRESETS };
+
+    // v2.0.3: a different person (or freshly loaded settings) starts a fresh
+    // meal — carbs, sliders, Pizza mode and Today's adjustment never carry
+    // over from the previous profile. (Skipped on first load: already fresh.)
+    if (wasLoaded) resetMeal();
 }
 
 // Global state variables
@@ -1722,13 +1767,35 @@ document.getElementById('mode-fast').onclick = () => {
 // Off by default on every load; toggles per-calculation.
 let pizzaMode = false;
 
-document.getElementById('pizzaModeToggle').onclick = function() {
-    pizzaMode = !pizzaMode;
-    this.classList.toggle('active', pizzaMode);
-    this.setAttribute('aria-pressed', pizzaMode ? 'true' : 'false');
+function setPizzaMode(on) {
+    pizzaMode = !!on;
+    const t = document.getElementById('pizzaModeToggle');
+    t.classList.toggle('active', pizzaMode);
+    t.setAttribute('aria-pressed', pizzaMode ? 'true' : 'false');
     document.getElementById('pizzaModeDesc').textContent = pizzaMode ? 'On' : 'Off';
+}
+
+document.getElementById('pizzaModeToggle').onclick = function() {
+    setPizzaMode(!pizzaMode);
     calc();
 };
+
+// --- 5c-1. FRESH MEAL (v2.0.3) ---
+// Every per-meal control goes back to its default after a Save, on the
+// "New meal" button, and on a profile switch, so nothing from one meal (or
+// one person) silently carries into the next. Today's adjustment resets too.
+// The protein food portion is NOT reset: it is remembered per profile.
+const MEAL_DEFAULTS = { carbs: '0', proteinSpeed: '6', fatLoad: '6', sensitivityAdjust: '0' };
+
+function resetMeal() {
+    Object.entries(MEAL_DEFAULTS).forEach(([id, v]) => { document.getElementById(id).value = v; });
+    setPizzaMode(false);
+    document.getElementById('currentBG').value = '';
+    currentTrend = null;
+    ['rising', 'flat', 'falling'].forEach(t => document.getElementById('trend-' + t).classList.remove('active'));
+    updateSafetyFlag();
+    calc();
+}
 
 // --- 5c-2. BG & TREND SAFETY FLAG ---
 // Meal-specific, like Pizza Mode — NOT saved to the profile, and NEVER
@@ -1785,6 +1852,8 @@ function updateSafetyFlag() {
 const SAVE_LOCK_MS = 2000;
 const SAVE_LABEL = '💾 Save this meal';
 
+let lastSavedPlan = '';   // read by the "Meal saved" toast (v2.0.3)
+
 function saveMeal() {
     const btn = document.getElementById('saveMealBtn');
     if (btn.disabled) return;
@@ -1814,6 +1883,8 @@ function saveMeal() {
         outcome: 'pending'
     };
 
+    lastSavedPlan = [entry.doseNowText, entry.doseLaterText !== '(no follow-up)' ? entry.doseLaterText : '', entry.doseLater2Text]
+        .filter(Boolean).join(' · ');
     p.mealLog.push(entry);
     if (p.mealLog.length > MEAL_LOG_CAP) {
         p.mealLog.shift();
@@ -1855,7 +1926,9 @@ const DETAIL_TAGS = [
     { key: 'fuSkipped',   chip: '⏭ Follow-up skipped', label: 'follow-up skipped', title: 'I skipped the follow-up dose because it was not needed' },
     { key: 'fuLate',      chip: '⏱ Follow-up late',    label: 'follow-up late',    title: 'I took the follow-up dose later than suggested' },
     { key: 'activity',    chip: '🏃 Activity',         label: 'activity',          title: 'Exercise or activity around the meal' },
-    { key: 'treatedLow',  chip: '🍬 Treated a low',    label: 'treated a low',     title: 'I treated a low or took a correction' }
+    { key: 'treatedLow',  chip: '🍬 Treated a low',    label: 'treated a low',     title: 'I treated a low or took a correction' },
+    // v2.0.3. Older app versions drop this tag when importing a newer file.
+    { key: 'ifNeededTaken', chip: '⚑ If-needed taken', label: 'if-needed dose taken', title: 'I took the Pizza mode "If needed" 4 u dose' }
 ];
 const DETAIL_NOTE_MAX = 100;
 let openDetailsTs = null; // timestamp of the meal whose Details panel is open
@@ -2365,7 +2438,9 @@ function renderProfileSelect() {
 
 document.getElementById('profileSelect').addEventListener('change', function() {
     setActiveProfileId(this.value);
-    loadSavedSettings();
+    loadSavedSettings();   // also starts a fresh meal (v2.0.3)
+    { const { id: nid, profiles: ps } = getActiveProfile();
+      showNotice([lastLostDrafts, `New meal for ${ps[nid].name}.`].filter(Boolean).join(' ')); }
     updateProteinDisplay();
     renderProfileList();
     updateProfileChip();
@@ -3046,6 +3121,7 @@ function calc() {
         inputs.delayedCarts.innerHTML = renderCartridgeChips(laterTotal);
         inputs.delayed2.style.display = 'none';
         inputs.delayed2Carts.innerHTML = '';
+        inputs.delayed2.className = '';
     } else {
         // Pizza Mode: spread the later amount across two checkpoints instead
         // of one, and push the window out further, since high-fat/high-carb
@@ -3061,9 +3137,29 @@ function calc() {
 
         inputs.delayedText.textContent = later1 > 0 ? `Then ${later1} u in ${fmtDelay(stage1Min)}` : '(no follow-up)';
         inputs.delayedCarts.innerHTML = renderCartridgeChips(later1);
-        inputs.delayed2Text.textContent = later2 > 0 ? `Then ${later2} u more in ${fmtDelay(stage2Min)}` : '';
-        inputs.delayed2Carts.innerHTML = renderCartridgeChips(later2);
-        inputs.delayed2.style.display = later2 > 0 ? 'block' : 'none';
+        if (later2 > 0) {
+            inputs.delayed2Text.textContent = `Then ${later2} u more in ${fmtDelay(stage2Min)}`;
+            inputs.delayed2Carts.innerHTML = renderCartridgeChips(later2);
+            inputs.delayed2.style.display = 'block';
+            inputs.delayed2.className = '';
+        } else if (pre > 0 || later1 > 0) {
+            // v2.0.3: no second checkpoint from the split (the later amount was
+            // 0 or a single 4 u cartridge). Offer one conditional 4 u cartridge at
+            // the late checkpoint instead of nothing. It is NOT added to any
+            // total and is marked "If needed" (flag, dashed chip, wording) so it
+            // reads as optional: take it only if the CGM shows a late rise.
+            // Normal mode, and Pizza meals that already have a second checkpoint,
+            // are unchanged.
+            inputs.delayed2Text.textContent = `If needed: 4 u in ${fmtDelay(stage2Min)}`;
+            inputs.delayed2Carts.innerHTML = renderCartridgeChips(4);
+            inputs.delayed2.style.display = 'block';
+            inputs.delayed2.className = 'if-needed';
+        } else {
+            inputs.delayed2Text.textContent = '';
+            inputs.delayed2Carts.innerHTML = '';
+            inputs.delayed2.style.display = 'none';
+            inputs.delayed2.className = '';
+        }
     }
     
     inputs.pVal.textContent = inputs.proteinSpeed.value;
@@ -3274,14 +3370,64 @@ document.getElementById('close-picker').addEventListener('click', closePicker);
 document.getElementById('picker-modal').addEventListener('click', e => { if (e.target.id === 'picker-modal') closePicker(); });
 document.getElementById('pickerManageBtn').addEventListener('click', () => { closePicker(); document.getElementById('manageProfilesBtn').click(); });
 
-// After Save: stay on Dose, confirm, and offer a shortcut to set the outcome later
+// After Save: stay on Dose, confirm, and offer a shortcut to set the outcome later.
+// v2.0.3: the screen starts a fresh meal right after saving, so the toast
+// repeats the plan that was just saved (follow-up times included) and stays
+// up longer; the Log keeps it permanently.
 let toastTimer = null;
 document.getElementById('saveMealBtn').addEventListener('click', () => {
     const t = document.getElementById('savedToast');
+    if (!lastSavedPlan) return;   // a blocked double tap saves nothing
+    t.querySelector('span').textContent = 'Meal saved: ' + lastSavedPlan;
+    document.getElementById('noticeToast').hidden = true;   // never stack two toasts
+    lastSavedPlan = '';
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 7000);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 15000);
+    resetMeal();
 });
+document.getElementById('newMealBtn').addEventListener('click', () => {
+    document.getElementById('savedToast').hidden = true;
+    resetMeal();
+    showNotice('Started a new meal.');
+});
+
+// --- 6c. DISPLAY SIZE (v2.0.3) ---
+// Normal / Large / Extra large, saved per device (not per profile). Also
+// detects a phone whose browser is in "Desktop site" mode (page laid out
+// ~980 px wide on a ~400 px screen, so everything looks tiny) and scales
+// the app back up to fit. Uses CSS zoom on the page root.
+const DISPLAY_ZOOM_KEY = 'itk_displayZoom';
+const DISPLAY_ZOOMS = ['1', '1.15', '1.3'];
+
+function desktopModeFactor() {
+    const sw = window.screen ? screen.width : 0;
+    const iw = window.innerWidth;
+    const touch = window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: coarse)').matches);
+    return (touch && sw > 0 && sw < 700 && iw > sw * 1.4) ? iw / sw : 1;
+}
+
+function applyDisplayZoom() {
+    let user = '1';
+    try { const v = localStorage.getItem(DISPLAY_ZOOM_KEY); if (DISPLAY_ZOOMS.includes(v)) user = v; } catch (e) {}
+    const f = desktopModeFactor();
+    document.documentElement.style.zoom = String(+(parseFloat(user) * f).toFixed(3));
+    document.querySelectorAll('[data-zoom]').forEach(b => {
+        const on = b.dataset.zoom === user;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const note = document.getElementById('desktopModeNote');
+    if (note) note.hidden = (f === 1);
+    updatePinSpace();
+}
+
+document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+    try { localStorage.setItem(DISPLAY_ZOOM_KEY, b.dataset.zoom); } catch (e) {}
+    applyDisplayZoom();
+}));
+window.addEventListener('resize', applyDisplayZoom);
+applyDisplayZoom();
 document.getElementById('toastLogBtn').addEventListener('click', () => {
     document.getElementById('savedToast').hidden = true;
     showView('log');
