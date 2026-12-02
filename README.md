@@ -37,8 +37,8 @@ Real-world dining is inherently imprecise. InhaleToEat translates the qualitativ
 * **Protein Speed (0 = Fast → 10 = Slow):** Captures how rapidly a protein source breaks down (e.g., fast whey vs. slow red meat).
 * **Fat Load (0 = Lean → 10 = Buttered):** Models how fat retards gastric emptying and delays overall nutrient absorption.
 * **Digestion Mode (Slower / Average / Faster):** A more static personal setting (for example, someone might move from Faster to Average when starting a GLP-1). It mainly changes **when** the follow-up dose is suggested. *Slower* is experimental and still being tuned from real-world data.
-* **Pizza Mode (Extended Digestion Split):** A dedicated toggle for complex, high-fat, high-carb meals. It splits carbs alongside protein and spreads follow-up doses across two staggered checkpoints (0.65× and 1.5× base delay) to match extended glycemic waves.
-* **Today's Adjustment (-40% to +60%):** A quick −/+ dampener to handle temporary physiological shifts like illness, intense activity, or stress without altering core settings.
+* **Pizza Mode (Extended Digestion Split):** A dedicated toggle for complex, high-fat, high-carb meals. It splits carbs alongside protein and spreads follow-up doses across two staggered checkpoints (0.65× and 1.5× base delay) to match extended glycemic waves. When the later part is too small to split, it offers a clearly marked, optional **"If needed" 4u** at the late checkpoint, outside the totals, to take only if the CGM shows a late rise.
+* **Today's Adjustment (-40% to +60%):** A quick −/+ dampener to handle temporary physiological shifts like illness, intense activity, or stress without altering core settings. Like every per-meal control, it resets after each saved meal, on **New meal**, and on a profile switch.
 
 ---
 
@@ -77,6 +77,7 @@ Converts theoretical insulin doses into real-world, whole 4-unit Afrezza cartrid
 * **Printable Meal Reports:** One-tap, print-formatted report of the log — compact, plain black-on-white table, ready to hand to (or save as a PDF for) a healthcare provider.
 * **Copy Last 10 Meals:** One tap copies a plain-text summary of recent meals, outcomes and tag counts, handy for pasting into a message to your care team.
 * **Profile Backup (Export / Import):** Export a profile to a file and import it on another device. Imports are validated field by field, and merging adds new meals without overwriting existing entries.
+* **Display Size:** Normal / Large / Extra large text and buttons, per device. Phones whose browser is in "Desktop site" mode are detected and scaled to fit.
 * **Built-in Help:** The Help tab explains ACR (and how it moves with basal), digestion modes, Pizza Mode, cartridges, the meal log, the BG flag and backups.
 
 ---
